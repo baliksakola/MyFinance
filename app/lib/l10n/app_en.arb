@@ -76,11 +76,59 @@
   "pinNoRecovery": "The PIN cannot be recovered. If you forget it, you must reinstall the app and your data is lost.",
   "useBiometric": "Unlock with fingerprint / Face ID",
   "unlockReason": "Unlock FinTrack",
-  "notBackedUp": "Development build: no backup yet. Removing the app deletes your data.",
+  "notBackedUp": "Turn on backups so your data survives a lost phone or a reinstall.",
   "pinBlocked": "Too many attempts. Wait {seconds} seconds.",
   "@pinBlocked": {
     "placeholders": {
       "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarning": "Keep a copy of your backup outside this phone. The backup password cannot be recovered.",
+  "backupPassword": "Set backup password",
+  "enterBackupPassword": "Backup file password",
+  "password": "Password",
+  "repeatPassword": "Repeat password",
+  "passwordShort": "At least 8 characters",
+  "passwordMismatch": "Passwords do not match",
+  "saveBackup": "Save backup to a file",
+  "restoreFile": "Restore from a file",
+  "autoBackup": "Automatic backup",
+  "off": "Off",
+  "daily": "Daily",
+  "weekly": "Weekly",
+  "autoBackupNote": "Created when you open the app once it is due, and kept inside the app. Removing the app removes these copies.",
+  "neverBackedUp": "Never backed up",
+  "backupFailed": "Backup failed",
+  "backupWrong": "Wrong password or damaged file",
+  "restored": "Data restored",
+  "lastBackup": "Last backup: {when}",
+  "@lastBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLatest": "Restore latest automatic copy ({count} kept)",
+  "@restoreLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSummary": "Backup from {when}: {accounts} accounts, {transactions} transactions. All current data will be replaced. Continue?",
+  "@restoreSummary": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "int"
+      },
+      "transactions": {
         "type": "int"
       }
     }

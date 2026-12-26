@@ -55,7 +55,10 @@ class Vault {
   final int iterations;
   final DateTime Function() _now;
 
-  static const _keys = ['dbKey', 'pin', 'fails', 'blockedUntil', 'biometric'];
+  static const _keys = [
+    'dbKey', 'pin', 'fails', 'blockedUntil', 'biometric', //
+    'backupKey', 'autoBackup', 'lastBackup', 'lastAuto', 'backupFailed',
+  ];
 
   List<int> _random(int length) {
     final random = Random.secure();

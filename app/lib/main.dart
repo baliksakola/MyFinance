@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'backup/auto_backup.dart';
 import 'providers.dart';
 import 'security/encrypted_database.dart';
 import 'security/lock_gate.dart';
@@ -32,7 +33,9 @@ Future<void> main() async {
           return db;
         }),
       ],
-      child: FinTrackApp(gate: (child) => LockGate(child: child)),
+      child: FinTrackApp(
+        gate: (child) => AutoBackupRunner(child: LockGate(child: child)),
+      ),
     ),
   );
 }

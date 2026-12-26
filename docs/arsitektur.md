@@ -35,7 +35,7 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 | Alokasi tabungan | Sub-ledger atau akun alokasi |
 | Anggaran | Periode, zona waktu, tumpang tindih |
 | Rutin | Tanggal 29–31, akhir pekan, zona waktu |
-| Backup | Jadwal dan lokasi di Android/iOS |
+| Backup | Jadwal latar belakang dan lokasi di luar aplikasi |
 | Enkripsi | Pemulihan kunci (saat ini: tidak ada) |
 | Lampiran | Lokasi, batas ukuran, backup |
 | Import | Definisi duplikat |
@@ -50,4 +50,13 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Terkunci jika aplikasi ditinggal 30 detik atau lebih.
 - Android: `FLAG_SECURE` (tangkapan layar diblokir), backup sistem dimatikan.
 - iOS: layar ditutup saat aplikasi tidak aktif.
-- Belum diperiksa di perangkat sungguhan. Lampiran dan backup belum ada.
+- Belum diperiksa di perangkat sungguhan. Lampiran belum ada.
+
+## Backup
+
+- File `.ftbk`: JSON seluruh tabel, gzip, AES-256-GCM; kunci dari kata sandi
+  (PBKDF2, 200.000 iterasi). Tidak bergantung pada kunci perangkat.
+- Pemulihan atomik: skema, relasi, dan keseimbangan jurnal diperiksa dulu.
+- Otomatis bersifat best-effort: berjalan saat aplikasi dibuka, bukan di latar
+  belakang. 7 salinan terakhir disimpan di folder aplikasi.
+- Belum ada: pilihan folder untuk backup otomatis dan notifikasi.

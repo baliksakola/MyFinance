@@ -3,8 +3,8 @@
 Aplikasi keuangan pribadi local-first untuk Android dan iOS (Flutter).
 
 Status: kerangka awal. Sudah ada Beranda, Aktivitas, input transaksi, dan
-Rekening. Database terenkripsi dan dikunci PIN.
-Belum ada backup.
+Rekening. Database terenkripsi dan dikunci PIN,
+dengan backup terenkripsi.
 
 APK uji: tab Actions → workflow "Aplikasi" → artifact `fintrack-apk`. APK
 ditandatangani dengan kunci debug yang berganti tiap build, jadi hapus versi

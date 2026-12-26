@@ -13,6 +13,8 @@ dependencies:
     sdk: flutter
   intl: any
   crypto: ^3.0.0
+  cryptography: ^2.7.0
+  file_picker: ^10.0.0
   flutter_secure_storage: ^10.0.0
   local_auth: ^3.0.0
   path_provider: ^2.1.0

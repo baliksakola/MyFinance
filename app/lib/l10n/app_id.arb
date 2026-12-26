@@ -76,11 +76,59 @@
   "pinNoRecovery": "PIN tidak bisa dipulihkan. Jika lupa, aplikasi harus dipasang ulang dan data hilang.",
   "useBiometric": "Buka dengan sidik jari / Face ID",
   "unlockReason": "Buka FinTrack",
-  "notBackedUp": "Versi pengembangan: belum ada backup. Jika aplikasi dihapus, data hilang.",
+  "notBackedUp": "Aktifkan backup agar data tidak hilang jika HP rusak atau aplikasi dihapus.",
   "pinBlocked": "Terlalu banyak percobaan. Tunggu {seconds} detik.",
   "@pinBlocked": {
     "placeholders": {
       "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarning": "Simpan salinan backup di luar HP ini. Kata sandi backup tidak bisa dipulihkan.",
+  "backupPassword": "Atur kata sandi backup",
+  "enterBackupPassword": "Kata sandi file backup",
+  "password": "Kata sandi",
+  "repeatPassword": "Ulangi kata sandi",
+  "passwordShort": "Minimal 8 karakter",
+  "passwordMismatch": "Kata sandi tidak sama",
+  "saveBackup": "Simpan backup ke file",
+  "restoreFile": "Pulihkan dari file",
+  "autoBackup": "Backup otomatis",
+  "off": "Mati",
+  "daily": "Harian",
+  "weekly": "Mingguan",
+  "autoBackupNote": "Dibuat saat aplikasi dibuka jika sudah waktunya, dan disimpan di dalam aplikasi. Ikut terhapus jika aplikasi dihapus.",
+  "neverBackedUp": "Belum pernah backup",
+  "backupFailed": "Backup gagal",
+  "backupWrong": "Kata sandi salah atau file rusak",
+  "restored": "Data dipulihkan",
+  "lastBackup": "Backup terakhir: {when}",
+  "@lastBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLatest": "Pulihkan salinan otomatis terbaru ({count} tersimpan)",
+  "@restoreLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSummary": "Backup {when}: {accounts} rekening, {transactions} transaksi. Semua data sekarang akan ditimpa. Lanjutkan?",
+  "@restoreSummary": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "int"
+      },
+      "transactions": {
         "type": "int"
       }
     }

@@ -9,6 +9,7 @@ import 'providers.dart';
 import 'screens/accounts.dart';
 import 'screens/activity.dart';
 import 'screens/add.dart';
+import 'screens/backup.dart';
 import 'screens/home.dart';
 import 'screens/more.dart';
 import 'screens/security.dart';
@@ -41,6 +42,7 @@ class _FinTrackAppState extends State<FinTrackApp> {
             ('/accounts', AccountsScreen()),
             ('/more', MoreScreen()),
             ('/security', SecurityScreen()),
+            ('/backup', BackupScreen()),
           ])
             GoRoute(
               path: path,
