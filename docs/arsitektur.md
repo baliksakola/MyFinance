@@ -58,7 +58,6 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 |---|---|
 | Bunga utang | Perhitungan otomatis (saat ini diisi manual) |
 | Alokasi tabungan | Sub-ledger atau akun alokasi |
-| Rutin | Tanggal 29–31, akhir pekan, zona waktu |
 | Backup | Jadwal latar belakang dan lokasi di luar aplikasi |
 | Enkripsi | Pemulihan kunci (saat ini: tidak ada) |
 | Lampiran | Lokasi, batas ukuran, backup |
