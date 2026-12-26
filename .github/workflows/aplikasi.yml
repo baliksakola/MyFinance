@@ -68,7 +68,8 @@ jobs:
           flutter create --platforms=ios --org id.fintrack --project-name fintrack .
           python3 tool/siapkan_platform.py ios
           flutter pub get
-          flutter build ios --release --no-codesign
+          FLUTTER_XCODE_CODE_SIGNING_ALLOWED=NO FLUTTER_XCODE_CODE_SIGNING_REQUIRED=NO \
+            flutter build ios --release --no-codesign
           mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qry fintrack-tanpa-tandatangan.ipa Payload
       - uses: actions/upload-artifact@v4
