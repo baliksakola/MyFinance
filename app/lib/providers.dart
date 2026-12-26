@@ -1,4 +1,5 @@
 import 'package:fintrack_data/fintrack_data.dart';
+import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'format.dart';
@@ -26,3 +27,28 @@ final snapshotProvider = StreamProvider<Snapshot>((ref) {
 });
 
 final hideAmountsProvider = StateProvider<bool>((ref) => false);
+
+typedef ReportQuery = ({
+  String start,
+  String end,
+  String? accountId,
+  String? categoryId,
+  TxKind? kind,
+});
+
+final reportProvider = FutureProvider.autoDispose.family<Report, ReportQuery>((
+  ref,
+  q,
+) {
+  // Dihitung ulang setiap kali data berubah.
+  ref.watch(snapshotProvider);
+  return ref
+      .watch(repositoryProvider)
+      .report(
+        q.start,
+        q.end,
+        accountId: q.accountId,
+        categoryId: q.categoryId,
+        kind: q.kind,
+      );
+});

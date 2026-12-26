@@ -386,5 +386,41 @@
   "notifyDebt": "Buka FinTrack untuk melihat rinciannya.",
   "notifyNearTitle": "Anggaran hampir habis",
   "notifyOverTitle": "Anggaran terlampaui",
-  "notifyBudget": "Buka FinTrack untuk melihat anggaran."
+  "notifyBudget": "Buka FinTrack untuk melihat anggaran.",
+  "searchHint": "Cari catatan, kategori, nominal",
+  "filter": "Filter",
+  "applyFilter": "Terapkan",
+  "resetFilter": "Atur ulang",
+  "anyOption": "Semua",
+  "txType": "Jenis transaksi",
+  "periodAll": "Semua tanggal",
+  "periodToday": "Hari ini",
+  "periodWeek": "Minggu ini",
+  "periodMonth": "Bulan ini",
+  "periodLastMonth": "Bulan sebelumnya",
+  "periodYear": "Tahun ini",
+  "periodLastYear": "Tahun sebelumnya",
+  "periodCustom": "Rentang tanggal",
+  "noResults": "Tidak ada yang cocok.",
+  "summary": "Ringkasan",
+  "difference": "Selisih",
+  "expenseRatio": "Rasio pengeluaran / pemasukan",
+  "cashFlow": "Arus kas",
+  "moneyIn": "Masuk",
+  "moneyOut": "Keluar",
+  "netFlow": "Arus bersih",
+  "expenseByCategory": "Pengeluaran per kategori",
+  "incomeByCategory": "Pemasukan per kategori",
+  "accountReport": "Saldo per rekening",
+  "netWorthTitle": "Kekayaan bersih",
+  "assets": "Aset (termasuk piutang)",
+  "liabilities": "Kewajiban",
+  "resultCount": "{count} transaksi",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -386,5 +386,41 @@
   "notifyDebt": "Open FinTrack for details.",
   "notifyNearTitle": "Budget almost used up",
   "notifyOverTitle": "Budget exceeded",
-  "notifyBudget": "Open FinTrack to see the budget."
+  "notifyBudget": "Open FinTrack to see the budget.",
+  "searchHint": "Search note, category, amount",
+  "filter": "Filter",
+  "applyFilter": "Apply",
+  "resetFilter": "Reset",
+  "anyOption": "All",
+  "txType": "Transaction type",
+  "periodAll": "All dates",
+  "periodToday": "Today",
+  "periodWeek": "This week",
+  "periodMonth": "This month",
+  "periodLastMonth": "Last month",
+  "periodYear": "This year",
+  "periodLastYear": "Last year",
+  "periodCustom": "Custom range",
+  "noResults": "No matches.",
+  "summary": "Summary",
+  "difference": "Difference",
+  "expenseRatio": "Expense / income ratio",
+  "cashFlow": "Cash flow",
+  "moneyIn": "In",
+  "moneyOut": "Out",
+  "netFlow": "Net flow",
+  "expenseByCategory": "Expenses by category",
+  "incomeByCategory": "Income by category",
+  "accountReport": "Account balances",
+  "netWorthTitle": "Net worth",
+  "assets": "Assets (incl. receivables)",
+  "liabilities": "Liabilities",
+  "resultCount": "{count} transactions",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
