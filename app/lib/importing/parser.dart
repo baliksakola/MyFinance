@@ -32,7 +32,7 @@ const _headers = {
 };
 
 String _clean(String s) =>
-    s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    s.trim().toLowerCase().replaceAll(RegExp(r'[\s_]+'), ' ');
 
 /// Menebak kolom dari judulnya.
 Map<Field, int> guessMapping(List<String> header) {
@@ -82,6 +82,70 @@ String? parseDate(String text) {
   final date = DateTime.utc(y, m, d);
   if (y < 1990 || y > 2100 || date.month != m || date.day != d) return null;
   return date.toIso8601String().substring(0, 10);
+}
+
+/// Jam dari "2026-12-26 14:28:53" menjadi "14:28".
+String? parseTime(String text) {
+  final match = RegExp(r'[T ]([01]?\d|2[0-3])[:.]([0-5]\d)').firstMatch(text);
+  if (match == null) return null;
+  return '${match[1]!.padLeft(2, '0')}:${match[2]}';
+}
+
+/// Perubahan saldo per rekening (kunci huruf kecil) dari baris-baris ini.
+Map<String, int> netChange(Iterable<ImportRow> rows) {
+  final net = <String, int>{};
+  void add(String name, int amount) =>
+      net.update(_clean(name), (v) => v + amount, ifAbsent: () => amount);
+  for (final row in rows) {
+    if (row.kind == TxKind.expense) {
+      add(row.account, -row.amount);
+    } else if (row.kind == TxKind.transfer) {
+      add(row.account, -row.amount);
+      add(row.target, row.amount);
+    } else {
+      add(row.account, row.amount);
+    }
+  }
+  return net;
+}
+
+/// Baris saldo awal agar saldo akhir sama dengan [current]. Rekening yang
+/// sudah punya baris saldo awal dilewati. [negative] berisi rekening yang
+/// saldo awalnya akan minus, artinya ada transaksi yang belum tercatat.
+({List<ImportRow> rows, List<String> negative}) openingRows(
+  List<ImportRow> rows,
+  Map<String, int> current,
+) {
+  final result = <ImportRow>[];
+  final negative = <String>[];
+  if (rows.isEmpty) return (rows: result, negative: negative);
+  final net = netChange(rows);
+  final first = rows
+      .map((r) => r.date)
+      .reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
+  final done = {
+    for (final r in rows)
+      if (r.kind == TxKind.openingBalance) _clean(r.account),
+  };
+  for (final e in current.entries) {
+    if (done.contains(_clean(e.key))) continue;
+    final opening = e.value - (net[_clean(e.key)] ?? 0);
+    if (opening < 0) {
+      negative.add(e.key);
+    } else if (opening > 0) {
+      result.add(
+        ImportRow(
+          line: -result.length - 1,
+          date: first,
+          time: '00:00',
+          kind: TxKind.openingBalance,
+          amount: opening,
+          account: e.key,
+        ),
+      );
+    }
+  }
+  return (rows: result, negative: negative);
 }
 
 /// Rupiah bulat, boleh bertanda. "Rp 1.500.000", "1,500,000", "50.000,00".
@@ -203,6 +267,7 @@ Parsed parseRows(
       ImportRow(
         line: i + 1,
         date: date,
+        time: parseTime(cell(Field.date)),
         kind: kind,
         amount: amount,
         account: account,

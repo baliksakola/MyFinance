@@ -10,6 +10,7 @@ class ImportRow {
   const ImportRow({
     required this.line,
     required this.date,
+    this.time,
     required this.kind,
     required this.amount,
     required this.account,
@@ -19,6 +20,7 @@ class ImportRow {
   });
   final int line;
   final String date;
+  final String? time;
 
   /// income, expense, transfer, atau openingBalance.
   final TxKind kind;
@@ -44,6 +46,23 @@ class BatchInfo {
   final int drafts;
   final int posted;
   final int total;
+}
+
+/// Tebakan jenis rekening dari namanya.
+AccountKind guessAccountKind(String name) {
+  final n = name.toLowerCase();
+  bool has(List<String> words) => words.any(n.contains);
+  if (has(['pay', 'gopay', 'ovo', 'dana', 'linkaja']))
+    return AccountKind.eWallet;
+  if (has(['dompet', 'tunai', 'cash'])) return AccountKind.cash;
+  if (has(['tabung'])) return AccountKind.savings;
+  if (has([
+    'bank', 'bca', 'bri', 'bni', 'mandiri', 'bjb', 'bsi', 'btn', 'cimb', //
+    'krom', 'jago', 'jenius', 'wondr', 'wonder', 'neo', 'blu',
+  ])) {
+    return AccountKind.bank;
+  }
+  return AccountKind.other;
 }
 
 String _norm(String s) => s.trim().toLowerCase();
@@ -87,18 +106,24 @@ extension LedgerImport on LedgerRepository {
       _norm(description),
     ].join('|');
 
-    final seen = {
-      for (final t in await db.select(db.transactions).get())
-        if (t.status == TxStatus.draft || t.status == TxStatus.posted)
-          key(
-            t.date,
-            t.kind,
-            t.amount,
-            names[t.debitLedgerAccountId]!,
-            names[t.creditLedgerAccountId]!,
-            t.description,
-          ),
-    };
+    // Jam yang berbeda membedakan dua transaksi yang sama persis.
+    final seen = <String, List<String?>>{};
+    for (final t in await db.select(db.transactions).get()) {
+      if (t.status != TxStatus.draft && t.status != TxStatus.posted) continue;
+      seen
+          .putIfAbsent(
+            key(
+              t.date,
+              t.kind,
+              t.amount,
+              names[t.debitLedgerAccountId]!,
+              names[t.creditLedgerAccountId]!,
+              t.description,
+            ),
+            () => [],
+          )
+          .add(t.time);
+    }
     final accounts = await _accountIds();
     final categories = await _categoryIds();
     final newAccounts = <String, String>{};
@@ -123,11 +148,14 @@ extension LedgerImport on LedgerRepository {
         TxKind.transfer => (row.target, row.account),
         _ => (row.account, 'Saldo awal'),
       };
-      if (!seen.add(
+      final times = seen.putIfAbsent(
         key(row.date, row.kind, row.amount, debit, credit, row.description),
-      )) {
+        () => [],
+      );
+      if (times.any((t) => t == null || row.time == null || t == row.time)) {
         duplicates.add(row.line);
       }
+      times.add(row.time);
     }
     return ImportCheck(
       duplicates,
@@ -146,7 +174,7 @@ extension LedgerImport on LedgerRepository {
     for (final name in check.newAccounts) {
       await createAccount(
         name: name,
-        kind: AccountKind.other,
+        kind: guessAccountKind(name),
         date: rows.first.date,
       );
     }
@@ -192,6 +220,7 @@ extension LedgerImport on LedgerRepository {
         debitLedgerAccountId: debit,
         creditLedgerAccountId: credit,
         date: row.date,
+        time: row.time,
         description: row.description,
       );
       await db

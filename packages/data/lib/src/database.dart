@@ -1,7 +1,26 @@
 import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
+import 'budgets.dart' show BudgetPeriod;
+
 part 'database.g.dart';
+
+@DataClassName('BudgetRow')
+class Budgets extends Table {
+  TextColumn get id => text()();
+
+  /// Akun ledger kategori; null berarti semua pengeluaran.
+  TextColumn get categoryId =>
+      text().nullable().references(LedgerAccounts, #id)();
+  IntColumn get amount =>
+      integer().check(const CustomExpression<bool>('amount > 0'))();
+  TextColumn get period => textEnum<BudgetPeriod>()();
+  TextColumn get startDate => text()();
+  TextColumn get endDate => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
 
 /// Bagan akun internal. Terpisah dari rekening yang dilihat pengguna.
 @DataClassName('LedgerAccountRow')
@@ -57,6 +76,9 @@ class Transactions extends Table {
 
   /// Tanggal kalender (YYYY-MM-DD), dibedakan dari timestamp.
   TextColumn get date => text()();
+
+  /// Jam kejadian (HH:MM), jika diketahui.
+  TextColumn get time => text().nullable()();
   TextColumn get description => text().withDefault(const Constant(''))();
 
   /// Diisi pada transaksi pengganti.
@@ -124,13 +146,14 @@ class ImportItems extends Table {
     JournalLines,
     ImportBatches,
     ImportItems,
+    Budgets,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -161,6 +184,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       if (from < 2) {
         await m.createTable(importBatches);
         await m.createTable(importItems);
+      }
+      if (from < 3) {
+        await m.addColumn(transactions, transactions.time);
+        await m.createTable(budgets);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

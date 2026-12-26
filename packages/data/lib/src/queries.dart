@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
+import 'budgets.dart';
 import 'database.dart';
 import 'repository.dart';
 
@@ -25,7 +26,10 @@ class Snapshot {
     required this.names,
     required this.income,
     required this.expense,
+    required this.budgets,
   });
+
+  final List<BudgetStatus> budgets;
 
   final List<AccountBalance> accounts;
   final List<CategoryInfo> categories;
@@ -86,6 +90,7 @@ extension LedgerQueries on LedgerRepository {
           db.transactions,
           db.journalEntries,
           db.journalLines,
+          db.budgets,
         },
       )
       .watch()
@@ -128,12 +133,14 @@ extension LedgerQueries on LedgerRepository {
       transactions:
           await (db.select(db.transactions)..orderBy([
                 (t) => OrderingTerm.desc(t.date),
+                (t) => OrderingTerm.desc(t.time),
                 (t) => OrderingTerm.desc(t.createdAt),
               ]))
               .get(),
       names: {for (final l in ledgers) l.id: l.name},
       income: total(LedgerType.income),
       expense: total(LedgerType.expense),
+      budgets: await budgetStatuses(),
     );
   });
 }

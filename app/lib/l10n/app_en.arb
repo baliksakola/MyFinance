@@ -246,5 +246,60 @@
         "type": "int"
       }
     }
+  },
+  "currentBalanceTitle": "Current balance (optional)",
+  "currentBalanceHint": "Enter each account's real balance today and the opening balance is worked out for you. Leave empty if unsure.",
+  "addBudget": "Add budget",
+  "allExpenses": "All expenses",
+  "noBudgets": "No budgets yet.",
+  "period": "Period",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "custom": "Custom",
+  "budgetLimit": "Budget limit",
+  "startDate": "Start",
+  "endDate": "End",
+  "budgetNear": "Nearly used up",
+  "budgetOver": "Over budget",
+  "budgetOk": "On track",
+  "copyNext": "Copy to the next period",
+  "deleteBudget": "Delete budget",
+  "confirmDeleteBudget": "Delete this budget? Transactions are not affected.",
+  "activeBudgets": "Active",
+  "otherBudgets": "Other periods",
+  "negativeOpening": "The opening balance of {names} would be negative. Check it or leave it empty.",
+  "@negativeOpening": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "netInFile": "Net change in file: {amount}",
+  "@netInFile": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spentOf": "{spent} of {limit}",
+  "@spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingAmount": "{amount} left",
+  "@remainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -246,5 +246,60 @@
         "type": "int"
       }
     }
+  },
+  "currentBalanceTitle": "Saldo sekarang (opsional)",
+  "currentBalanceHint": "Isi saldo asli tiap rekening hari ini; saldo awalnya dihitung otomatis. Kosongkan jika tidak tahu.",
+  "addBudget": "Tambah anggaran",
+  "allExpenses": "Semua pengeluaran",
+  "noBudgets": "Belum ada anggaran.",
+  "period": "Periode",
+  "monthly": "Bulanan",
+  "yearly": "Tahunan",
+  "custom": "Khusus",
+  "budgetLimit": "Batas anggaran",
+  "startDate": "Mulai",
+  "endDate": "Sampai",
+  "budgetNear": "Hampir habis",
+  "budgetOver": "Terlampaui",
+  "budgetOk": "Aman",
+  "copyNext": "Salin ke periode berikutnya",
+  "deleteBudget": "Hapus anggaran",
+  "confirmDeleteBudget": "Hapus anggaran ini? Transaksi tidak berubah.",
+  "activeBudgets": "Berjalan",
+  "otherBudgets": "Periode lain",
+  "negativeOpening": "Saldo awal {names} akan minus. Periksa saldo atau kosongkan.",
+  "@negativeOpening": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "netInFile": "Selisih di file: {amount}",
+  "@netInFile": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spentOf": "{spent} dari {limit}",
+  "@spentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingAmount": "Sisa {amount}",
+  "@remainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

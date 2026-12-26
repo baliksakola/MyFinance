@@ -5,3 +5,4 @@ export 'src/repository.dart';
 export 'src/queries.dart';
 export 'src/backup.dart';
 export 'src/importing.dart';
+export 'src/budgets.dart';

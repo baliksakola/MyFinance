@@ -31,6 +31,14 @@ langsung; semua penulisan ledger lewat `LedgerRepository`.
   kecuali dicentang.
 - Skema database versi 2 (tabel `import_batches`, `import_items`).
 
+## Anggaran
+
+- Harian, mingguan (mulai Senin), bulanan, tahunan, atau rentang khusus.
+- Realisasi dari jurnal beban: transfer tidak dihitung, reversal mengoreksi.
+- Anggaran tumpang tindih untuk kategori yang sama ditolak. Anggaran
+  keseluruhan dihitung terpisah. Peringatan mulai 80%.
+- Skema database versi 3 (tabel `budgets`, kolom `transactions.time`).
+
 ## Pengujian
 
 Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
@@ -41,7 +49,6 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 |---|---|
 | Bunga utang | Metode, biaya, alokasi pokok/bunga |
 | Alokasi tabungan | Sub-ledger atau akun alokasi |
-| Anggaran | Periode, zona waktu, tumpang tindih |
 | Rutin | Tanggal 29–31, akhir pekan, zona waktu |
 | Backup | Jadwal latar belakang dan lokasi di luar aplikasi |
 | Enkripsi | Pemulihan kunci (saat ini: tidak ada) |

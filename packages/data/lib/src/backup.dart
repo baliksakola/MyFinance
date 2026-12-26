@@ -22,11 +22,12 @@ extension BackupData on FinTrackDatabase {
       throw const LedgerError('Versi backup tidak didukung.');
     }
     var found = data['tables'];
-    // Backup versi 1 belum punya tabel impor.
-    if (schema == 1 && found is Map) {
+    // Backup lama belum punya tabel yang ditambahkan kemudian.
+    if (found is Map) {
       found = {
-        'import_batches': <Object?>[],
-        'import_items': <Object?>[],
+        if (schema < 2) 'import_batches': <Object?>[],
+        if (schema < 2) 'import_items': <Object?>[],
+        if (schema < 3) 'budgets': <Object?>[],
         ...found,
       };
     }

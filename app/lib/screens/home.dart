@@ -6,6 +6,7 @@ import '../format.dart';
 import '../providers.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'budget.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -99,6 +100,15 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 24),
+          if (data.budgets.any((b) => isActive(b, today))) ...[
+            Text(t.budget, style: text.titleMedium),
+            const SizedBox(height: 8),
+            for (final b in data.budgets.where((b) => isActive(b, today))) ...[
+              BudgetCard(b, hidden: hidden),
+              const SizedBox(height: 8),
+            ],
+            const SizedBox(height: 16),
+          ],
           Text(t.recent, style: text.titleMedium),
           const SizedBox(height: 8),
           if (data.transactions.isEmpty)

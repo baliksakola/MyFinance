@@ -89,6 +89,30 @@ void main() {
     expect((await repo.importBatches()).single.posted, 0);
   });
 
+  test('format ekspor FinTrack lama: garis bawah, jam, saldo sekarang', () {
+    final parsed = parse(
+      readCsv(
+        'tanggal;jenis;rekening;rekening_tujuan;nominal;kategori;keterangan\n'
+        '2026-12-03 14:28:53;transfer;Krom;Gopay;100000;;Transfer\n'
+        '2026-12-04 09:05:00;pengeluaran;Gopay;;75000;Lainnya;Pulsa\n',
+      ),
+    );
+    expect(parsed.problems, isEmpty);
+    expect(parsed.rows.first.target, 'Gopay');
+    expect(parsed.rows.first.time, '14:28');
+
+    final opening = openingRows(parsed.rows, {'Krom': 50000, 'Gopay': 30000});
+    expect(opening.negative, isEmpty);
+    expect(opening.rows.map((r) => (r.account, r.amount)), [
+      ('Krom', 150000),
+      ('Gopay', 5000),
+    ]);
+    expect(openingRows(parsed.rows, {'Gopay': 0}).negative, ['Gopay']);
+    expect(guessAccountKind('Shopeepay'), AccountKind.eWallet);
+    expect(guessAccountKind('Digi Bjb'), AccountKind.bank);
+    expect(guessAccountKind('Dompet'), AccountKind.cash);
+  });
+
   test('database versi 1 dinaikkan tanpa kehilangan data', () async {
     final dir = await Directory.systemTemp.createTemp('migrasi');
     addTearDown(() => dir.delete(recursive: true));
@@ -104,6 +128,8 @@ void main() {
     // Tiru skema versi 1.
     await db.customStatement('DROP TABLE import_items');
     await db.customStatement('DROP TABLE import_batches');
+    await db.customStatement('DROP TABLE budgets');
+    await db.customStatement('ALTER TABLE transactions DROP COLUMN time');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
@@ -114,6 +140,7 @@ void main() {
 
     // Backup buatan versi 1 tetap bisa dipulihkan.
     (old['tables'] as Map)
+      ..remove('budgets')
       ..remove('import_items')
       ..remove('import_batches');
     await db.importData({...old, 'schema': 1});

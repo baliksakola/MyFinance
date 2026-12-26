@@ -14,7 +14,7 @@ class Shell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final index = paths.indexOf(
-      const {'/security', '/backup', '/import'}.contains(location)
+      const {'/security', '/backup', '/import', '/budget'}.contains(location)
           ? '/more'
           : location,
     );

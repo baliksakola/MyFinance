@@ -31,6 +31,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
   /// Baris duplikat yang tetap ingin diimpor.
   final _keep = <int>{};
+
+  /// Saldo sekarang per rekening baru, diisi pengguna (opsional).
+  final _current = <String, int>{};
   var _batches = <BatchInfo>[];
   var _busy = false;
 
@@ -113,6 +116,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _parsed = parsed;
       _check = check;
       _keep.clear();
+      _current.clear();
     });
   }
 
@@ -123,8 +127,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   ];
 
   Future<void> _import() => _run(() async {
-    final done = context.t.importedAsDraft(_selected.length);
-    await _repo.importDrafts(_fileName!, _selected);
+    final opening = openingRows(_selected, _current);
+    if (opening.negative.isNotEmpty) {
+      _show(context.t.negativeOpening(opening.negative.join(', ')));
+      return;
+    }
+    final rows = [...opening.rows, ..._selected];
+    final done = context.t.importedAsDraft(rows.length);
+    await _repo.importDrafts(_fileName!, rows);
     setState(() {
       _fileName = null;
       _parsed = null;
@@ -269,6 +279,35 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             Text(t.willCreateAccounts(_check!.newAccounts.join(', '))),
           if (_check!.newCategories.isNotEmpty)
             Text(t.willCreateCategories(_check!.newCategories.join(', '))),
+          if (_check!.newAccounts.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(t.currentBalanceTitle, style: title),
+            Text(t.currentBalanceHint),
+            for (final name in _check!.newAccounts)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: TextFormField(
+                  key: ValueKey('current-$_fileName-$_sheet-$name'),
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: name,
+                    prefixText: 'Rp ',
+                    helperText: t.netInFile(
+                      rupiah(
+                        context,
+                        netChange(_selected)[name.toLowerCase()] ?? 0,
+                      ),
+                    ),
+                  ),
+                  onChanged: (v) {
+                    final value = parseAmount(v);
+                    value == null
+                        ? _current.remove(name)
+                        : _current[name] = value;
+                  },
+                ),
+              ),
+          ],
           for (final (line, problem) in parsed.problems.take(20))
             ListTile(
               dense: true,

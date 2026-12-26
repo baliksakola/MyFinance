@@ -49,6 +49,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           debitLedgerAccountId: _kind == TxKind.income ? _account! : _other!,
           creditLedgerAccountId: _kind == TxKind.income ? _other! : _account!,
           date: isoDate(_date ?? ref.read(clockProvider)()),
+          // Jam hanya diketahui untuk transaksi hari ini.
+          time: _date == null
+              ? DateFormat('HH:mm', 'en').format(ref.read(clockProvider)())
+              : null,
           description: _description.text.trim(),
         );
         if (post) await repo.post(id);

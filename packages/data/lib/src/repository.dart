@@ -76,6 +76,7 @@ class LedgerRepository {
     required String debitLedgerAccountId,
     required String creditLedgerAccountId,
     required String date,
+    String? time,
     String description = '',
     String? replacesId,
   }) => db.transaction(() async {
@@ -95,6 +96,7 @@ class LedgerRepository {
             debitLedgerAccountId: debitLedgerAccountId,
             creditLedgerAccountId: creditLedgerAccountId,
             date: date,
+            time: Value(time),
             description: Value(description),
             replacesId: Value(replacesId),
             createdAt: now,
@@ -139,6 +141,7 @@ class LedgerRepository {
       debitLedgerAccountId: debitLedgerAccountId,
       creditLedgerAccountId: creditLedgerAccountId,
       date: date,
+      time: old.time,
       description: description,
       replacesId: id,
     );
