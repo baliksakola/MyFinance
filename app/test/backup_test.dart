@@ -74,6 +74,18 @@ void main() {
     await expectLater(db.delete(db.journalLines).go(), throwsA(anything));
   });
 
+  test('berjalan di isolate terpisah', () async {
+    final derived = await deriveKeyInBackground('sandi-rahasia');
+    await service.setKey(derived);
+    final file = await service.create();
+    final data = await decodeInBackground(file, 'sandi-rahasia');
+    expect(data['schema'], 1);
+    await expectLater(
+      decodeInBackground(file, 'salah-sekali'),
+      throwsA(isA<BackupError>()),
+    );
+  });
+
   test('sandi salah atau file diubah ditolak', () async {
     final file = await service.create();
     await expectLater(

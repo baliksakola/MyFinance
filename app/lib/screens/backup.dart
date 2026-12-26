@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -89,7 +88,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final password = await _askPassword(context.t.backupPassword, isNew: true);
     if (password == null) return;
     // Penurunan kunci berat; dijalankan di luar thread UI.
-    final key = await Isolate.run(() => BackupKey.derive(password));
+    final key = await deriveKeyInBackground(password);
     await _service.setKey(key);
   });
 
@@ -122,7 +121,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final db = _service.db;
     final password = await _askPassword(t.enterBackupPassword);
     if (password == null) return;
-    final data = await Isolate.run(() => decodeBackup(bytes, password));
+    final data = await decodeInBackground(bytes, password);
     if (!mounted) return;
     final tables = data['tables'] as Map;
     final created = DateTime.tryParse('${data['createdAt']}');

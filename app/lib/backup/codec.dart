@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -94,3 +95,12 @@ Future<Map<String, Object?>> decodeBackup(
     throw const BackupError();
   }
 }
+
+// Fungsi tingkat atas agar isolate hanya membawa argumennya, bukan state UI.
+Future<BackupKey> deriveKeyInBackground(String password) =>
+    Isolate.run(() => BackupKey.derive(password));
+
+Future<Map<String, Object?>> decodeInBackground(
+  Uint8List file,
+  String password,
+) => Isolate.run(() => decodeBackup(file, password));
