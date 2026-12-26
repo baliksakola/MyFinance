@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../export/export_sheet.dart';
 import '../format.dart';
 import '../providers.dart';
 import '../search/filter.dart';
@@ -78,6 +79,10 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         )),
       );
 
+      final label = everything
+          ? periodLabel(context, Period.all)
+          : dayRange(context, range);
+
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -105,11 +110,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
               ),
             ],
           ),
-          Text(
-            everything
-                ? periodLabel(context, Period.all)
-                : dayRange(context, range),
-          ),
+          Text(label),
           const SizedBox(height: 12),
           ...report.when(
             loading: () => [const Center(child: CircularProgressIndicator())],
@@ -146,6 +147,28 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                 row(t.liabilities, money(r.liabilities)),
                 row(t.netWorthTitle, money(r.netWorth)),
               ]),
+              FilledButton.icon(
+                icon: const Icon(Icons.ios_share),
+                label: Text(t.export),
+                onPressed: () => exportReport(
+                  context,
+                  report: r,
+                  period: label,
+                  transactions: filterTransactions(
+                    data.transactions,
+                    data.names,
+                    TxFilter(
+                      period: Period.custom,
+                      custom: range,
+                      accountId: _filter.accountId,
+                      categoryId: _filter.categoryId,
+                      kind: _filter.kind,
+                    ),
+                    today,
+                  ),
+                  names: data.names,
+                ),
+              ),
             ],
           ),
         ],

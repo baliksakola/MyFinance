@@ -102,5 +102,6 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - Laporan dihitung dari jurnal (sama dengan beranda). Posisi saldo per akhir periode, paling lambat hari ini.
 - Rasio pengeluaran tidak ditampilkan jika pemasukan nol. Rasio tabungan dan utang belum ada karena definisinya belum diputuskan.
-- Belum ada: ekspor PDF/Excel, filter tersimpan, riwayat pencarian, FTS5.
+- Ekspor: XLSX (ringkasan dan transaksi), PDF (ringkasan), CSV transaksi; tidak dienkripsi dan diberi peringatan.
+- Belum ada: arsip ZIP lengkap, filter tersimpan, riwayat pencarian, FTS5.
 - Target tabungan ditunda atas keputusan pengguna.

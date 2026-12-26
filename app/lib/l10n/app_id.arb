@@ -422,5 +422,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "export": "Ekspor",
+  "exportExcel": "Laporan Excel (.xlsx)",
+  "exportPdf": "Laporan PDF",
+  "exportCsv": "Transaksi CSV",
+  "exportWarning": "File ekspor tidak dienkripsi. Siapa pun yang membuka file ini bisa membaca data keuangan Anda. Lanjutkan?"
 }

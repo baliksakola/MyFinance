@@ -422,5 +422,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "export": "Export",
+  "exportExcel": "Excel report (.xlsx)",
+  "exportPdf": "PDF report",
+  "exportCsv": "Transactions CSV",
+  "exportWarning": "The exported file is not encrypted. Anyone who opens it can read your financial data. Continue?"
 }
