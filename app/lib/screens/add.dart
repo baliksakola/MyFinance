@@ -1,4 +1,3 @@
-import 'package:fintrack_data/fintrack_data.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +96,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           String? Function(String?)? validator,
         }) => DropdownButtonFormField<String>(
           key: key,
-          value: options.containsKey(value) ? value : null,
+          initialValue: options.containsKey(value) ? value : null,
           decoration: InputDecoration(labelText: label),
           items: [
             for (final e in options.entries)

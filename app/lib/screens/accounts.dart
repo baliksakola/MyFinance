@@ -119,7 +119,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<AccountKind>(
-                value: _kind,
+                initialValue: _kind,
                 decoration: InputDecoration(labelText: t.accountType),
                 items: [
                   for (final kind in AccountKind.values)
