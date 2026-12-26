@@ -56,7 +56,6 @@
   "reports": "Laporan",
   "security": "Keamanan",
   "backup": "Backup & Restore",
-  "notEncrypted": "Versi pengembangan: data belum dienkripsi. Jangan isi data keuangan asli.",
   "hideAmounts": "Sembunyikan nominal",
   "showAmounts": "Tampilkan nominal",
   "loadError": "Data tidak bisa dibuka.",
@@ -66,5 +65,24 @@
   "catTransport": "Transportasi",
   "catShopping": "Belanja",
   "catBills": "Tagihan",
-  "catOtherExpense": "Pengeluaran lain"
+  "catOtherExpense": "Pengeluaran lain",
+  "createPin": "Buat PIN 6 angka",
+  "repeatPin": "Ulangi PIN",
+  "enterPin": "Masukkan PIN",
+  "currentPin": "PIN saat ini",
+  "changePin": "Ganti PIN",
+  "pinMismatch": "PIN tidak sama. Ulangi.",
+  "pinWrong": "PIN salah",
+  "pinNoRecovery": "PIN tidak bisa dipulihkan. Jika lupa, aplikasi harus dipasang ulang dan data hilang.",
+  "useBiometric": "Buka dengan sidik jari / Face ID",
+  "unlockReason": "Buka FinTrack",
+  "notBackedUp": "Versi pengembangan: belum ada backup. Jika aplikasi dihapus, data hilang.",
+  "pinBlocked": "Terlalu banyak percobaan. Tunggu {seconds} detik.",
+  "@pinBlocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

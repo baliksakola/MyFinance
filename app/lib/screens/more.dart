@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../format.dart';
 
@@ -14,17 +15,22 @@ class MoreScreen extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.info_outline),
-            title: Text(t.notEncrypted),
+            title: Text(t.notBackedUp),
           ),
         ),
         const SizedBox(height: 16),
+        ListTile(
+          leading: const Icon(Icons.lock_outline),
+          title: Text(t.security),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go('/security'),
+        ),
         for (final (icon, label) in [
           (Icons.pie_chart_outline, t.budget),
           (Icons.handshake_outlined, t.debt),
           (Icons.savings_outlined, t.goals),
           (Icons.event_repeat_outlined, t.bills),
           (Icons.bar_chart_outlined, t.reports),
-          (Icons.lock_outline, t.security),
           (Icons.backup_outlined, t.backup),
         ])
           ListTile(

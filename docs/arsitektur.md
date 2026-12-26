@@ -36,9 +36,18 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 | Anggaran | Periode, zona waktu, tumpang tindih |
 | Rutin | Tanggal 29–31, akhir pekan, zona waktu |
 | Backup | Jadwal dan lokasi di Android/iOS |
-| Enkripsi | Pustaka (mis. SQLCipher) dan pemulihan kunci |
+| Enkripsi | Pemulihan kunci (saat ini: tidak ada) |
 | Lampiran | Lokasi, batas ukuran, backup |
 | Import | Definisi duplikat |
 | Health Score | Formula |
 
-Database **belum terenkripsi**.
+## Keamanan
+
+- Database: SQLite3MultipleCiphers. Kunci acak 256-bit di Keystore/Keychain,
+  tidak diturunkan dari PIN. Kunci hilang berarti data tidak bisa dipulihkan.
+- PIN 6 angka, disimpan sebagai hash PBKDF2. Lupa PIN berarti pasang ulang.
+- Setelah 5 kali salah: tunggu 30 detik, berlipat sampai 1 jam.
+- Terkunci jika aplikasi ditinggal 30 detik atau lebih.
+- Android: `FLAG_SECURE` (tangkapan layar diblokir), backup sistem dimatikan.
+- iOS: layar ditutup saat aplikasi tidak aktif.
+- Belum diperiksa di perangkat sungguhan. Lampiran dan backup belum ada.

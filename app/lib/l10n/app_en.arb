@@ -56,7 +56,6 @@
   "reports": "Reports",
   "security": "Security",
   "backup": "Backup & Restore",
-  "notEncrypted": "Development build: data is not encrypted yet. Do not enter real financial data.",
   "hideAmounts": "Hide amounts",
   "showAmounts": "Show amounts",
   "loadError": "Data could not be opened.",
@@ -66,5 +65,24 @@
   "catTransport": "Transport",
   "catShopping": "Shopping",
   "catBills": "Bills",
-  "catOtherExpense": "Other expense"
+  "catOtherExpense": "Other expense",
+  "createPin": "Create a 6-digit PIN",
+  "repeatPin": "Repeat PIN",
+  "enterPin": "Enter PIN",
+  "currentPin": "Current PIN",
+  "changePin": "Change PIN",
+  "pinMismatch": "PINs do not match. Try again.",
+  "pinWrong": "Wrong PIN",
+  "pinNoRecovery": "The PIN cannot be recovered. If you forget it, you must reinstall the app and your data is lost.",
+  "useBiometric": "Unlock with fingerprint / Face ID",
+  "unlockReason": "Unlock FinTrack",
+  "notBackedUp": "Development build: no backup yet. Removing the app deletes your data.",
+  "pinBlocked": "Too many attempts. Wait {seconds} seconds.",
+  "@pinBlocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

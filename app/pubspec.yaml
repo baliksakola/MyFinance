@@ -12,6 +12,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  crypto: ^3.0.0
+  flutter_secure_storage: ^10.0.0
+  local_auth: ^3.0.0
+  path_provider: ^2.1.0
+  sqlite3: ^3.0.0
   drift: ^2.36.0
   drift_flutter: ^0.3.0
   flutter_riverpod: ^2.6.1
@@ -24,6 +29,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+# SQLite3MultipleCiphers: SQLite dengan enkripsi.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
 flutter:
   uses-material-design: true

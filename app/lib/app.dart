@@ -11,13 +11,17 @@ import 'screens/activity.dart';
 import 'screens/add.dart';
 import 'screens/home.dart';
 import 'screens/more.dart';
+import 'screens/security.dart';
 import 'screens/shell.dart';
 import 'theme.dart';
 
 class FinTrackApp extends StatefulWidget {
-  const FinTrackApp({super.key, this.locale, this.themeMode});
+  const FinTrackApp({super.key, this.locale, this.themeMode, this.gate});
   final Locale? locale;
   final ThemeMode? themeMode;
+
+  /// Pembungkus seluruh tampilan, misalnya layar kunci.
+  final Widget Function(Widget child)? gate;
 
   @override
   State<FinTrackApp> createState() => _FinTrackAppState();
@@ -36,6 +40,7 @@ class _FinTrackAppState extends State<FinTrackApp> {
             ('/add', AddScreen()),
             ('/accounts', AccountsScreen()),
             ('/more', MoreScreen()),
+            ('/security', SecurityScreen()),
           ])
             GoRoute(
               path: path,
@@ -63,7 +68,7 @@ class _FinTrackAppState extends State<FinTrackApp> {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: _router,
-    builder: (_, child) => _Seed(child: child!),
+    builder: (_, child) => _Seed(child: widget.gate?.call(child!) ?? child!),
   );
 }
 

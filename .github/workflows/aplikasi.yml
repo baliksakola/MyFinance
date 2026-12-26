@@ -41,6 +41,7 @@ jobs:
           rm -rf /tmp/uji && cp -r test /tmp/uji
           flutter create --platforms=android --org id.fintrack --project-name fintrack .
           rm test/widget_test.dart
+          python3 tool/siapkan_platform.py android
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
@@ -51,7 +52,7 @@ jobs:
           name: pubspec-lock
           path: app/pubspec.lock
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -65,5 +66,12 @@ jobs:
         working-directory: app
         run: |
           flutter create --platforms=ios --org id.fintrack --project-name fintrack .
+          python3 tool/siapkan_platform.py ios
           flutter pub get
           flutter build ios --release --no-codesign
+          mkdir Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry fintrack-tanpa-tandatangan.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fintrack-ipa
+          path: app/fintrack-tanpa-tandatangan.ipa
