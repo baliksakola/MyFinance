@@ -108,7 +108,10 @@ void main() {
     await tapText(tester, 'Balikkan transaksi');
     await tapText(tester, 'OK');
     await tapText(tester, 'Beranda');
-    expect(find.text('Rp5.000.000'), findsOneWidget);
+    // Total saldo dan transaksi saldo awal.
+    expect(find.text('Rp5.000.000'), findsNWidgets(2));
+    // Pemasukan dan pengeluaran bulan ini kembali nol.
+    expect(find.text('Rp0'), findsNWidgets(2));
     await stop(tester, db);
   });
 
