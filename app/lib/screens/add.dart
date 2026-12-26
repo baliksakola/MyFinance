@@ -166,7 +166,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.calendar_today_outlined),
                 label: Text(
-                  '${t.date}: ${isoDate(_date ?? ref.read(clockProvider)())}',
+                  '${t.date}: '
+                  '${DateFormat.yMMMd(context.localeName).format(_date ?? ref.read(clockProvider)())}',
                 ),
                 onPressed: () async {
                   final picked = await showDatePicker(

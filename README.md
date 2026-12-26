@@ -2,10 +2,16 @@
 
 Aplikasi keuangan pribadi local-first untuk Android dan iOS (Flutter).
 
-Status: fondasi (Phase 0 dan mesin ledger). Belum ada tampilan.
+Status: kerangka awal. Sudah ada Beranda, Aktivitas, input transaksi, dan
+Rekening. Data **belum dienkripsi**; jangan isi data keuangan asli.
+
+APK uji: tab Actions → workflow "Aplikasi" → artifact `fintrack-apk`. APK
+ditandatangani dengan kunci debug yang berganti tiap build, jadi hapus versi
+lama sebelum memasang yang baru (datanya ikut terhapus).
 
 - `packages/ledger`: aturan double-entry, Dart murni
 - `packages/data`: skema Drift dan penyimpanan ledger
+- `app/`: aplikasi Flutter
 - `docs/`: arsitektur, ERD, bagan akun dan aturan posting
 
 ```sh

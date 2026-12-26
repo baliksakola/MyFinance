@@ -6,7 +6,7 @@
 |---|---|---|
 | `packages/ledger` | Aturan akuntansi, Dart murni | Ada |
 | `packages/data` | Drift, repository | Ada (inti) |
-| `app/` | Flutter, Riverpod, GoRouter, ARB | Belum |
+| `app/` | Flutter, Riverpod, GoRouter, ARB | Kerangka awal |
 
 Ketergantungan hanya ke bawah: app → data → ledger. UI tidak menulis tabel
 langsung; semua penulisan ledger lewat `LedgerRepository`.
