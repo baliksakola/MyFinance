@@ -1,0 +1,201 @@
+import 'package:fintrack_data/fintrack_data.dart';
+import 'package:fintrack_ledger/fintrack_ledger.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../format.dart';
+import '../providers.dart';
+import '../widgets.dart';
+
+/// Quick Mode: nominal, jenis, kategori, rekening, lalu draft atau posting.
+class AddScreen extends ConsumerStatefulWidget {
+  const AddScreen({super.key});
+
+  @override
+  ConsumerState<AddScreen> createState() => _AddScreenState();
+}
+
+class _AddScreenState extends ConsumerState<AddScreen> {
+  final _form = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _description = TextEditingController();
+  var _kind = TxKind.expense;
+  String? _account;
+  String? _other;
+  DateTime? _date;
+  var _saving = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save({required bool post}) async {
+    if (_saving || !_form.currentState!.validate()) return;
+    final t = context.t;
+    final messenger = ScaffoldMessenger.of(context);
+    if (post && !await confirm(context, t.confirmPost)) return;
+    if (!mounted) return;
+    setState(() => _saving = true);
+    final repo = ref.read(repositoryProvider);
+    try {
+      // Draft dan posting dalam satu transaksi agar tidak setengah jadi.
+      await repo.db.transaction(() async {
+        final id = await repo.createDraft(
+          kind: _kind,
+          amount: parseAmount(_amount.text)!,
+          debitLedgerAccountId: _kind == TxKind.income ? _account! : _other!,
+          creditLedgerAccountId: _kind == TxKind.income ? _other! : _account!,
+          date: isoDate(_date ?? ref.read(clockProvider)()),
+          description: _description.text.trim(),
+        );
+        if (post) await repo.post(id);
+      });
+      messenger.showSnackBar(SnackBar(content: Text(t.saved)));
+      _amount.clear();
+      _description.clear();
+    } on LedgerError catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('${t.failed}: ${e.message}')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return SnapshotView(
+      builder: (context, data) {
+        if (data.accounts.isEmpty) {
+          return Center(child: EmptyState(t.noAccounts));
+        }
+        final accounts = {
+          for (final a in data.accounts)
+            a.account.ledgerAccountId: a.account.name,
+        };
+        final type = _kind == TxKind.income
+            ? LedgerType.income
+            : LedgerType.expense;
+        final others = _kind == TxKind.transfer
+            ? accounts
+            : {
+                for (final c in data.categories)
+                  if (c.type == type)
+                    c.category.ledgerAccountId: c.category.name,
+              };
+
+        Widget picker(
+          String label,
+          Map<String, String> options,
+          String? value,
+          ValueChanged<String?> onChanged, {
+          Key? key,
+          String? Function(String?)? validator,
+        }) => DropdownButtonFormField<String>(
+          key: key,
+          value: options.containsKey(value) ? value : null,
+          decoration: InputDecoration(labelText: label),
+          items: [
+            for (final e in options.entries)
+              DropdownMenuItem(value: e.key, child: Text(e.value)),
+          ],
+          onChanged: onChanged,
+          validator: validator ?? (v) => v == null ? t.required : null,
+        );
+
+        return Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              SegmentedButton<TxKind>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: TxKind.expense, label: Text(t.expense)),
+                  ButtonSegment(value: TxKind.income, label: Text(t.income)),
+                  ButtonSegment(
+                    value: TxKind.transfer,
+                    label: Text(t.transfer),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (s) => setState(() {
+                  _kind = s.first;
+                  _other = null;
+                }),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('amount'),
+                controller: _amount,
+                keyboardType: TextInputType.number,
+                style: Theme.of(context).textTheme.headlineMedium,
+                decoration: InputDecoration(
+                  labelText: t.amount,
+                  prefixText: 'Rp ',
+                ),
+                validator: (v) =>
+                    (parseAmount(v ?? '') ?? 0) > 0 ? null : t.invalidAmount,
+              ),
+              const SizedBox(height: 12),
+              picker(
+                _kind == TxKind.transfer ? t.fromAccount : t.account,
+                accounts,
+                _account,
+                (v) => setState(() => _account = v),
+                key: const Key('account'),
+              ),
+              const SizedBox(height: 12),
+              picker(
+                _kind == TxKind.transfer ? t.toAccount : t.category,
+                others,
+                _other,
+                (v) => setState(() => _other = v),
+                key: Key('other-${_kind.name}'),
+                validator: (v) => v == null
+                    ? t.required
+                    : v == _account
+                    ? t.sameAccount
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(
+                  '${t.date}: ${isoDate(_date ?? ref.read(clockProvider)())}',
+                ),
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _date ?? ref.read(clockProvider)(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (picked != null) setState(() => _date = picked);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _description,
+                decoration: InputDecoration(labelText: t.description),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => _save(post: true),
+                child: Text(t.post),
+              ),
+              TextButton(
+                onPressed: () => _save(post: false),
+                child: Text(t.saveDraft),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

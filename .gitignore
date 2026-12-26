@@ -4,3 +4,8 @@ build/
 *.db
 *.sqlite
 .env
+app/android/
+app/ios/
+app/lib/l10n/gen/
+app/test/shots/
+app/.flutter-plugins*

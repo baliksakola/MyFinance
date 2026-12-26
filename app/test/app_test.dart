@@ -1,0 +1,136 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:fintrack/app.dart';
+import 'package:fintrack/format.dart';
+import 'package:fintrack/providers.dart';
+import 'package:fintrack_data/fintrack_data.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Future<FinTrackDatabase> start(
+  WidgetTester tester, {
+  ThemeMode mode = ThemeMode.light,
+}) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final db = FinTrackDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 26)),
+      ],
+      child: FinTrackApp(locale: const Locale('id'), themeMode: mode),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return db;
+}
+
+Future<void> stop(WidgetTester tester, FinTrackDatabase db) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 1));
+  await db.close();
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text).last;
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> choose(WidgetTester tester, Key key, String option) async {
+  await tester.tap(find.byKey(key));
+  await tester.pumpAndSettle();
+  await tapText(tester, option);
+}
+
+Future<void> addAccount(WidgetTester tester) async {
+  await tapText(tester, 'Rekening');
+  await tapText(tester, 'Tambah rekening');
+  await tester.enterText(find.byKey(const Key('accountName')), 'BCA');
+  await tester.enterText(find.byKey(const Key('openingBalance')), '5.000.000');
+  await tapText(tester, 'Simpan');
+}
+
+Future<void> addExpense(WidgetTester tester) async {
+  await tapText(tester, 'Tambah');
+  await tester.enterText(find.byKey(const Key('amount')), '50000');
+  await choose(tester, const Key('account'), 'BCA');
+  await choose(tester, const Key('other-expense'), 'Makanan');
+  await tapText(tester, 'Posting');
+  await tapText(tester, 'OK');
+}
+
+Future<void> loadFonts() async {
+  final font = FontLoader('PlusJakartaSans')
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'));
+  await font.load();
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
+}
+
+void main() {
+  setUpAll(loadFonts);
+
+  test('nominal hanya menerima angka positif', () {
+    expect(parseAmount('50.000'), 50000);
+    expect(parseAmount('-1'), isNull);
+    expect(parseAmount('abc'), isNull);
+    expect(parseAmount(''), isNull);
+  });
+
+  testWidgets('buat rekening, catat pengeluaran, lalu balikkan', (
+    tester,
+  ) async {
+    final db = await start(tester);
+    await addAccount(tester);
+    expect(find.text('Rp5.000.000'), findsWidgets);
+
+    await addExpense(tester);
+    await tapText(tester, 'Beranda');
+    expect(find.text('Rp4.950.000'), findsOneWidget);
+    expect(find.text('Rp50.000'), findsOneWidget);
+
+    await tapText(tester, 'Aktivitas');
+    await tapText(tester, 'Makanan');
+    await tapText(tester, 'Balikkan transaksi');
+    await tapText(tester, 'OK');
+    await tapText(tester, 'Beranda');
+    expect(find.text('Rp5.000.000'), findsOneWidget);
+    await stop(tester, db);
+  });
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('tangkapan layar ${mode.name}', (tester) async {
+      final db = await start(tester, mode: mode);
+      await addAccount(tester);
+      await addExpense(tester);
+      ScaffoldMessenger.of(tester.element(find.byType(NavigationBar)))
+          .removeCurrentSnackBar();
+      for (final (label, file) in const [
+        ('Beranda', 'home'),
+        ('Tambah', 'add'),
+        ('Rekening', 'accounts'),
+      ]) {
+        await tapText(tester, label);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('shots/$file-${mode.name}.png'),
+        );
+      }
+      await stop(tester, db);
+    }, tags: 'shots');
+  }
+}
