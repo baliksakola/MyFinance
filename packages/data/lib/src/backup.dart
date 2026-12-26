@@ -28,6 +28,8 @@ extension BackupData on FinTrackDatabase {
         if (schema < 2) 'import_batches': <Object?>[],
         if (schema < 2) 'import_items': <Object?>[],
         if (schema < 3) 'budgets': <Object?>[],
+        if (schema < 4) 'debts': <Object?>[],
+        if (schema < 4) 'debt_entries': <Object?>[],
         ...found,
       };
     }

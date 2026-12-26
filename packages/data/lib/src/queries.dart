@@ -3,6 +3,7 @@ import 'package:fintrack_ledger/fintrack_ledger.dart';
 
 import 'budgets.dart';
 import 'database.dart';
+import 'debts.dart';
 import 'repository.dart';
 
 class AccountBalance {
@@ -27,7 +28,10 @@ class Snapshot {
     required this.income,
     required this.expense,
     required this.budgets,
+    required this.debts,
   });
+
+  final List<DebtStatus> debts;
 
   final List<BudgetStatus> budgets;
 
@@ -91,6 +95,8 @@ extension LedgerQueries on LedgerRepository {
           db.journalEntries,
           db.journalLines,
           db.budgets,
+          db.debts,
+          db.debtEntries,
         },
       )
       .watch()
@@ -141,6 +147,7 @@ extension LedgerQueries on LedgerRepository {
       income: total(LedgerType.income),
       expense: total(LedgerType.expense),
       budgets: await budgetStatuses(),
+      debts: await debtStatuses(),
     );
   });
 }

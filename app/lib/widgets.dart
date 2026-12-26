@@ -69,7 +69,13 @@ class TransactionTile extends ConsumerWidget {
       TxKind.expense => (Icons.north_east, debit, '-'),
       TxKind.transfer => (Icons.swap_horiz, '$credit → $debit', ''),
       TxKind.openingBalance => (Icons.flag_outlined, debit, ''),
-      _ => (Icons.receipt_long_outlined, debit, ''),
+      TxKind.openingDebt => (Icons.handshake_outlined, credit, ''),
+      TxKind.debtReceived => (Icons.handshake_outlined, credit, '+'),
+      TxKind.debtPrincipalPayment => (Icons.handshake_outlined, debit, '-'),
+      TxKind.loanGiven => (Icons.handshake_outlined, debit, '-'),
+      TxKind.loanRepayment => (Icons.handshake_outlined, credit, '+'),
+      TxKind.interestExpense => (Icons.percent, debit, '-'),
+      TxKind.interestIncome => (Icons.percent, credit, '+'),
     };
     final label = tx.kind == TxKind.openingBalance
         ? context.t.openingBalance

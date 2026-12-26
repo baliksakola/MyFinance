@@ -7,6 +7,7 @@ import '../providers.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'budget.dart';
+import 'debt.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -107,6 +108,10 @@ class HomeScreen extends ConsumerWidget {
               BudgetCard(b, hidden: hidden),
               const SizedBox(height: 8),
             ],
+            const SizedBox(height: 16),
+          ],
+          if (data.debts.any((d) => d.remaining > 0)) ...[
+            DebtSummary(data.debts, hidden: hidden),
             const SizedBox(height: 16),
           ],
           Text(t.recent, style: text.titleMedium),

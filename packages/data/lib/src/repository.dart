@@ -210,9 +210,22 @@ class LedgerRepository {
       tx.creditLedgerAccountId,
     );
     await _writeEntry(tx.id, tx.date, lines);
-    if (tx.kind == TxKind.debtPrincipalPayment &&
-        await balance(tx.debitLedgerAccountId) < 0) {
-      throw const LedgerError('Pembayaran pokok melebihi sisa utang.');
+    await _checkDebtBalances(tx);
+  }
+
+  /// Sisa utang atau piutang tidak boleh minus, baik karena bayar berlebih
+  /// maupun karena pencatatan awal dibalik setelah ada pembayaran.
+  Future<void> _checkDebtBalances(TransactionRow tx) async {
+    for (final id in [tx.debitLedgerAccountId, tx.creditLedgerAccountId]) {
+      final account = await _ledgerAccount(id);
+      final isDebt =
+          account.type == LedgerType.liability ||
+          (await (db.select(
+            db.debts,
+          )..where((d) => d.ledgerAccountId.equals(id))).get()).isNotEmpty;
+      if (isDebt && await balance(id) < 0) {
+        throw const LedgerError('Pembayaran melebihi sisa utang atau piutang.');
+      }
     }
   }
 
@@ -235,6 +248,7 @@ class LedgerRepository {
       ]),
       reverses: entry.id,
     );
+    await _checkDebtBalances(tx);
   }
 
   Future<void> _writeEntry(

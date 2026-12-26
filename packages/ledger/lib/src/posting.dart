@@ -7,6 +7,7 @@ enum TxKind {
   expense(debit: LedgerType.expense, credit: LedgerType.asset),
   transfer(debit: LedgerType.asset, credit: LedgerType.asset),
   openingBalance(debit: LedgerType.asset, credit: LedgerType.equity),
+  openingDebt(debit: LedgerType.equity, credit: LedgerType.liability),
   debtReceived(debit: LedgerType.asset, credit: LedgerType.liability),
   debtPrincipalPayment(debit: LedgerType.liability, credit: LedgerType.asset),
   interestExpense(debit: LedgerType.expense, credit: LedgerType.asset),

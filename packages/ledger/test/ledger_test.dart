@@ -45,6 +45,11 @@ void main() {
     expect(balanceOf(LedgerType.liability, [lines.last]), 1000000);
   });
 
+  test('utang yang sudah berjalan tidak menambah uang', () {
+    final lines = post(TxKind.openingDebt, 1000, opening, loan);
+    expect(lines.map((l) => l.ledgerAccountId), ['opening', 'loan']);
+  });
+
   test('menolak nominal nol, negatif, dan terlalu besar', () {
     for (final amount in [0, -1, maxAmount + 1]) {
       expect(

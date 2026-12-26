@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
 import 'budgets.dart' show BudgetPeriod;
+import 'debts.dart' show DebtType;
 
 part 'database.g.dart';
 
@@ -136,6 +137,34 @@ class ImportItems extends Table {
   Set<Column> get primaryKey => {transactionId};
 }
 
+@DataClassName('DebtRow')
+class Debts extends Table {
+  TextColumn get id => text()();
+  TextColumn get type => textEnum<DebtType>()();
+  TextColumn get party => text()();
+  TextColumn get ledgerAccountId =>
+      text().unique().references(LedgerAccounts, #id)();
+  TextColumn get startDate => text()();
+
+  /// Jatuh tempo pertama (atau satu-satunya).
+  TextColumn get dueDate => text().nullable()();
+  IntColumn get installments => integer()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Transaksi milik suatu utang atau piutang, termasuk bunganya.
+@DataClassName('DebtEntryRow')
+class DebtEntries extends Table {
+  TextColumn get transactionId => text().references(Transactions, #id)();
+  TextColumn get debtId => text().references(Debts, #id)();
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
 @DriftDatabase(
   tables: [
     LedgerAccounts,
@@ -147,13 +176,15 @@ class ImportItems extends Table {
     ImportBatches,
     ImportItems,
     Budgets,
+    Debts,
+    DebtEntries,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,6 +219,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       if (from < 3) {
         await m.addColumn(transactions, transactions.time);
         await m.createTable(budgets);
+      }
+      if (from < 4) {
+        await m.createTable(debts);
+        await m.createTable(debtEntries);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

@@ -79,7 +79,7 @@ void main() {
     await service.setKey(derived);
     final file = await service.create();
     final data = await decodeInBackground(file, 'sandi-rahasia');
-    expect(data['schema'], 3);
+    expect(data['schema'], 4);
     await expectLater(
       decodeInBackground(file, 'salah-sekali'),
       throwsA(isA<BackupError>()),

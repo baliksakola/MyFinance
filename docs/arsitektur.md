@@ -39,6 +39,15 @@ langsung; semua penulisan ledger lewat `LedgerRepository`.
   keseluruhan dihitung terpisah. Peringatan mulai 80%.
 - Skema database versi 3 (tabel `budgets`, kolom `transactions.time`).
 
+## Utang dan piutang
+
+- Satu akun ledger per catatan. Sisa dihitung dari jurnal.
+- Catatan yang sudah berjalan memakai `openingDebt` (equity → utang).
+- Bunga dan biaya diisi manual saat membayar; tidak ada rumus bunga.
+- Cicilan pokok bulanan dibagi rata; tanggal 29-31 dipindah ke akhir bulan.
+- Sisa tidak boleh minus, termasuk setelah reversal.
+- Skema database versi 4 (tabel `debts`, `debt_entries`).
+
 ## Pengujian
 
 Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
@@ -47,7 +56,7 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 | Area | Yang perlu diputuskan |
 |---|---|
-| Bunga utang | Metode, biaya, alokasi pokok/bunga |
+| Bunga utang | Perhitungan otomatis (saat ini diisi manual) |
 | Alokasi tabungan | Sub-ledger atau akun alokasi |
 | Rutin | Tanggal 29–31, akhir pekan, zona waktu |
 | Backup | Jadwal latar belakang dan lokasi di luar aplikasi |

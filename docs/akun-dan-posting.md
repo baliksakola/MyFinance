@@ -18,6 +18,7 @@
 | expense | kategori pengeluaran | rekening |
 | transfer | rekening tujuan | rekening asal |
 | openingBalance | rekening | Saldo awal (equity) |
+| openingDebt | Saldo awal (equity) | utang |
 | debtReceived | rekening | utang |
 | debtPrincipalPayment | utang | rekening |
 | interestExpense | beban bunga | rekening |

@@ -301,5 +301,50 @@
         "type": "String"
       }
     }
+  },
+  "debtKind": "Utang",
+  "receivableKind": "Piutang",
+  "party": "Nama pihak (orang atau penyedia)",
+  "principalAmount": "Pokok",
+  "interestAmount": "Bunga & biaya (opsional)",
+  "ongoing": "Sudah berjalan (tidak ada uang berpindah)",
+  "firstDue": "Jatuh tempo pertama",
+  "noDue": "Tanpa jatuh tempo",
+  "installmentCount": "Jumlah cicilan bulanan",
+  "badCount": "Isi 1 sampai 360",
+  "addDebt": "Tambah utang / piutang",
+  "noDebts": "Belum ada utang atau piutang.",
+  "pay": "Catat pembayaran",
+  "paymentHistory": "Riwayat",
+  "removeDebt": "Hapus catatan yang salah",
+  "confirmRemoveDebt": "Semua transaksi catatan ini akan dibalik dan saldo rekening dikembalikan. Lanjutkan?",
+  "stateActive": "Aktif",
+  "stateUpcoming": "Akan datang",
+  "stateOverdue": "Terlambat",
+  "statePartial": "Dibayar sebagian",
+  "statePaid": "Lunas",
+  "totalDebt": "Sisa utang",
+  "totalReceivable": "Sisa piutang",
+  "remainingOf": "Sisa {remaining} dari {principal}",
+  "@remainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDue": "Berikutnya {date}: {amount}",
+  "@nextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -301,5 +301,50 @@
         "type": "String"
       }
     }
+  },
+  "debtKind": "Debt",
+  "receivableKind": "Receivable",
+  "party": "Person or provider",
+  "principalAmount": "Principal",
+  "interestAmount": "Interest & fees (optional)",
+  "ongoing": "Already running (no money moves)",
+  "firstDue": "First due date",
+  "noDue": "No due date",
+  "installmentCount": "Number of monthly instalments",
+  "badCount": "Enter 1 to 360",
+  "addDebt": "Add debt / receivable",
+  "noDebts": "No debts or receivables yet.",
+  "pay": "Record payment",
+  "paymentHistory": "History",
+  "removeDebt": "Remove a wrong record",
+  "confirmRemoveDebt": "All transactions of this record will be reversed and account balances restored. Continue?",
+  "stateActive": "Active",
+  "stateUpcoming": "Upcoming",
+  "stateOverdue": "Overdue",
+  "statePartial": "Partially paid",
+  "statePaid": "Paid",
+  "totalDebt": "Debt left",
+  "totalReceivable": "Owed to you",
+  "remainingOf": "{remaining} left of {principal}",
+  "@remainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDue": "Next {date}: {amount}",
+  "@nextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

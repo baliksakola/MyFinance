@@ -129,6 +129,8 @@ void main() {
     await db.customStatement('DROP TABLE import_items');
     await db.customStatement('DROP TABLE import_batches');
     await db.customStatement('DROP TABLE budgets');
+    await db.customStatement('DROP TABLE debt_entries');
+    await db.customStatement('DROP TABLE debts');
     await db.customStatement('ALTER TABLE transactions DROP COLUMN time');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
@@ -141,6 +143,8 @@ void main() {
     // Backup buatan versi 1 tetap bisa dipulihkan.
     (old['tables'] as Map)
       ..remove('budgets')
+      ..remove('debts')
+      ..remove('debt_entries')
       ..remove('import_items')
       ..remove('import_batches');
     await db.importData({...old, 'schema': 1});
