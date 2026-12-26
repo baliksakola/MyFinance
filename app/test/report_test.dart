@@ -3,6 +3,7 @@ import 'package:fintrack/search/filter.dart';
 import 'package:fintrack_data/fintrack_data.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
   late FinTrackDatabase db;
@@ -31,6 +32,8 @@ void main() {
     await repo.post(id);
     return id;
   }
+
+  setUpAll(() => initializeDateFormatting('en'));
 
   setUp(() async {
     db = FinTrackDatabase(NativeDatabase.memory());
