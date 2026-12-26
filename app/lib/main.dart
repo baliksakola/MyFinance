@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'backup/auto_backup.dart';
+import 'notify/service.dart';
 import 'providers.dart';
 import 'security/encrypted_database.dart';
 import 'security/lock_gate.dart';
@@ -34,7 +35,9 @@ Future<void> main() async {
         }),
       ],
       child: FinTrackApp(
-        gate: (child) => AutoBackupRunner(child: LockGate(child: child)),
+        gate: (child) => AutoBackupRunner(
+          child: NotificationRunner(child: LockGate(child: child)),
+        ),
       ),
     ),
   );

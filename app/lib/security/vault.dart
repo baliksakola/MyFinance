@@ -57,7 +57,13 @@ class Vault {
 
   static const _keys = [
     'dbKey', 'pin', 'fails', 'blockedUntil', 'biometric', //
-    'backupKey', 'autoBackup', 'lastBackup', 'lastAuto', 'backupFailed',
+    'backupKey',
+    'autoBackup',
+    'lastBackup',
+    'lastAuto',
+    'backupFailed',
+    'notify',
+    'notified',
   ];
 
   List<int> _random(int length) {

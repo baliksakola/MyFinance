@@ -370,5 +370,21 @@
   "activate": "Aktifkan lagi",
   "ruleOff": "Nonaktif",
   "skipped": "Dilewati",
-  "dueSoon": "Menunggu konfirmasi"
+  "dueSoon": "Menunggu konfirmasi",
+  "notifications": "Notifikasi",
+  "remindDays": "Ingatkan sebelum jatuh tempo",
+  "sameDay": "Hari H",
+  "remindTime": "Jam pengingat",
+  "notifyDetails": "Tampilkan nama dan nominal",
+  "notifyDetailsHint": "Terlihat juga di layar kunci",
+  "notifyHint": "Jadwal disusun ulang setiap aplikasi dibuka, untuk 90 hari ke depan. Waktunya bisa meleset beberapa menit.",
+  "notifyDenied": "Izin notifikasi ditolak. Aktifkan lewat pengaturan ponsel.",
+  "notifyBillTitle": "Tagihan mendekati jatuh tempo",
+  "notifyBill": "Ada transaksi rutin yang perlu dikonfirmasi.",
+  "notifyDebtTitle": "Utang mendekati jatuh tempo",
+  "notifyReceivableTitle": "Piutang mendekati jatuh tempo",
+  "notifyDebt": "Buka FinTrack untuk melihat rinciannya.",
+  "notifyNearTitle": "Anggaran hampir habis",
+  "notifyOverTitle": "Anggaran terlampaui",
+  "notifyBudget": "Buka FinTrack untuk melihat anggaran."
 }

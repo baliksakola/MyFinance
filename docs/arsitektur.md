@@ -88,4 +88,12 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Tidak ada posting otomatis; transaksi baru dibuat saat pengguna mengonfirmasi.
 - Hanya occurrence yang sudah ditindak yang disimpan; yang menunggu dihitung dari aturan.
 - Keputusan untuk PRD bagian 14 (tanggal): tanggal yang tidak ada dipindah ke akhir bulan, akhir pekan tidak digeser, tanggal memakai kalender perangkat.
-- Notifikasi lokal (FR-R08) belum dibuat.
+- Pengingat lokal (FR-R08) dijelaskan di bagian Notifikasi.
+
+## Notifikasi
+
+- Lokal saja. Bawaan mati; izin diminta saat diaktifkan.
+- Tanpa nama dan nominal kecuali pengguna mengizinkan (PRD 4.15).
+- Jadwal disusun ulang saat data berubah atau aplikasi dibuka (90 hari, paling banyak 40).
+- Alarm tidak presisi, sehingga tidak perlu izin alarm presisi.
+- Pengaturan disimpan di secure storage, tidak ikut backup.

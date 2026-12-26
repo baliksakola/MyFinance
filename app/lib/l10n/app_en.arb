@@ -370,5 +370,21 @@
   "activate": "Reactivate",
   "ruleOff": "Inactive",
   "skipped": "Skipped",
-  "dueSoon": "Waiting for confirmation"
+  "dueSoon": "Waiting for confirmation",
+  "notifications": "Notifications",
+  "remindDays": "Remind before due date",
+  "sameDay": "Same day",
+  "remindTime": "Reminder time",
+  "notifyDetails": "Show names and amounts",
+  "notifyDetailsHint": "Also visible on the lock screen",
+  "notifyHint": "Reminders are rescheduled each time the app opens, for the next 90 days. Delivery may be a few minutes late.",
+  "notifyDenied": "Notification permission denied. Enable it in phone settings.",
+  "notifyBillTitle": "Bill due soon",
+  "notifyBill": "A recurring item needs confirmation.",
+  "notifyDebtTitle": "Debt due soon",
+  "notifyReceivableTitle": "Receivable due soon",
+  "notifyDebt": "Open FinTrack for details.",
+  "notifyNearTitle": "Budget almost used up",
+  "notifyOverTitle": "Budget exceeded",
+  "notifyBudget": "Open FinTrack to see the budget."
 }

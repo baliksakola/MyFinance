@@ -16,6 +16,26 @@ if sys.argv[1] == "android":
     ganti(manifest, "<application",
           '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
           '    <application android:allowBackup="false"')
+    # Pengingat terjadwal tetap ada setelah ponsel dinyalakan ulang.
+    paket = "com.dexterous.flutterlocalnotifications"
+    ganti(manifest, "</application>",
+          f'    <receiver android:exported="false" android:name="{paket}.ScheduledNotificationReceiver"/>\n'
+          f'        <receiver android:exported="false" android:name="{paket}.ScheduledNotificationBootReceiver">\n'
+          '            <intent-filter>\n'
+          '                <action android:name="android.intent.action.BOOT_COMPLETED"/>\n'
+          '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>\n'
+          '            </intent-filter>\n'
+          '        </receiver>\n'
+          '    </application>')
+    ganti(manifest, '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>',
+          '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
+          '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>')
+    # flutter_local_notifications memerlukan desugaring.
+    gradle = pathlib.Path("android/app/build.gradle.kts")
+    ganti(gradle, "compileOptions {",
+          "compileOptions {\n        isCoreLibraryDesugaringEnabled = true")
+    gradle.write_text(gradle.read_text() + '\ndependencies {\n'
+                      '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n')
     activity = next(main.glob("kotlin/**/MainActivity.kt"))
     package = activity.read_text().splitlines()[0]
     # FragmentActivity untuk biometrik; FLAG_SECURE menyembunyikan isi layar.
@@ -43,3 +63,9 @@ else:
     ganti(pathlib.Path("ios/Runner/Info.plist"), "<dict>\n\t<key>",
           "<dict>\n\t<key>NSFaceIDUsageDescription</key>\n"
           "\t<string>Membuka FinTrack dengan Face ID.</string>\n\t<key>")
+    # Agar notifikasi juga tampil saat aplikasi sedang dibuka.
+    delegate = pathlib.Path("ios/Runner/AppDelegate.swift")
+    ganti(delegate, "import UIKit", "import UIKit\nimport UserNotifications")
+    ganti(delegate, "return super.application(",
+          "UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate\n"
+          "    return super.application(")
