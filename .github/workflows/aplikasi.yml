@@ -30,6 +30,11 @@ jobs:
         with:
           name: tangkapan-layar
           path: app/test/shots
+      - name: Salinan tangkapan layar di log
+        run: |
+          for f in test/shots/*.png pubspec.lock; do
+            echo "@@FILE $f"; base64 -w 4000 "$f"; echo "@@END"
+          done
       - name: APK
         run: |
           rm -rf /tmp/uji && cp -r test /tmp/uji
