@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'budget.dart';
 import 'debt.dart';
+import 'recurring.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -108,6 +109,10 @@ class HomeScreen extends ConsumerWidget {
               BudgetCard(b, hidden: hidden),
               const SizedBox(height: 8),
             ],
+            const SizedBox(height: 16),
+          ],
+          if (dueSoon(data.recurring, today).isNotEmpty) ...[
+            DueSoonCard(data, hidden: hidden),
             const SizedBox(height: 16),
           ],
           if (data.debts.any((d) => d.remaining > 0)) ...[

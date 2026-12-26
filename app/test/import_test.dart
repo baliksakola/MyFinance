@@ -126,6 +126,8 @@ void main() {
     );
     final old = await db.exportData();
     // Tiru skema versi 1.
+    await db.customStatement('DROP TABLE recurring_occurrences');
+    await db.customStatement('DROP TABLE recurring_rules');
     await db.customStatement('DROP TABLE import_items');
     await db.customStatement('DROP TABLE import_batches');
     await db.customStatement('DROP TABLE budgets');
@@ -144,6 +146,8 @@ void main() {
     (old['tables'] as Map)
       ..remove('budgets')
       ..remove('debts')
+      ..remove('recurring_rules')
+      ..remove('recurring_occurrences')
       ..remove('debt_entries')
       ..remove('import_items')
       ..remove('import_batches');

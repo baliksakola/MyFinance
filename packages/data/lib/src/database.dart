@@ -3,6 +3,7 @@ import 'package:fintrack_ledger/fintrack_ledger.dart';
 
 import 'budgets.dart' show BudgetPeriod;
 import 'debts.dart' show DebtType;
+import 'recurring.dart' show Frequency;
 
 part 'database.g.dart';
 
@@ -165,6 +166,42 @@ class DebtEntries extends Table {
   Set<Column> get primaryKey => {transactionId};
 }
 
+@DataClassName('RecurringRuleRow')
+class RecurringRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => textEnum<TxKind>()();
+
+  /// Null berarti nominal berubah-ubah dan diisi saat konfirmasi.
+  IntColumn get amount => integer().nullable()();
+  BoolColumn get allowOverride => boolean()();
+  TextColumn get accountId => text().references(LedgerAccounts, #id)();
+
+  /// Kategori, atau rekening tujuan untuk transfer.
+  TextColumn get otherId => text().references(LedgerAccounts, #id)();
+  TextColumn get frequency => textEnum<Frequency>()();
+  IntColumn get interval => integer()();
+  TextColumn get startDate => text()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Hanya occurrence yang sudah ditindak (diposting, dilewati, atau ditunda).
+@DataClassName('OccurrenceRow')
+class RecurringOccurrences extends Table {
+  TextColumn get ruleId => text().references(RecurringRules, #id)();
+  TextColumn get dueDate => text()();
+  TextColumn get movedTo => text().nullable()();
+  BoolColumn get skipped => boolean()();
+  TextColumn get transactionId =>
+      text().nullable().unique().references(Transactions, #id)();
+
+  @override
+  Set<Column> get primaryKey => {ruleId, dueDate};
+}
+
 @DriftDatabase(
   tables: [
     LedgerAccounts,
@@ -178,13 +215,15 @@ class DebtEntries extends Table {
     Budgets,
     Debts,
     DebtEntries,
+    RecurringRules,
+    RecurringOccurrences,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -223,6 +262,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       if (from < 4) {
         await m.createTable(debts);
         await m.createTable(debtEntries);
+      }
+      if (from < 5) {
+        await m.createTable(recurringRules);
+        await m.createTable(recurringOccurrences);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

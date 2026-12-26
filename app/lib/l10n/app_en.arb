@@ -346,5 +346,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addRule": "Add recurring item",
+  "noRules": "No bills or recurring items yet.",
+  "ruleName": "Name (e.g. Electricity, Netflix)",
+  "ruleAmount": "Amount (leave empty if it varies)",
+  "allowOverride": "Amount can be changed when confirming",
+  "amountVaries": "Amount varies",
+  "frequency": "Frequency",
+  "freqDaily": "Daily",
+  "freqWeekly": "Weekly",
+  "freqMonthly": "Monthly",
+  "freqYearly": "Yearly",
+  "freqCustom": "Every few days",
+  "everyDays": "Interval (days)",
+  "badDays": "Enter 1 to 3650",
+  "firstDate": "First date",
+  "confirmOccurrence": "Confirm & post",
+  "skipOccurrence": "Skip this one",
+  "postpone": "Postpone",
+  "editRule": "Edit rule",
+  "deactivate": "Deactivate",
+  "activate": "Reactivate",
+  "ruleOff": "Inactive",
+  "skipped": "Skipped",
+  "dueSoon": "Waiting for confirmation"
 }

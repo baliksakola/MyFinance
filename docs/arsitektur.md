@@ -83,3 +83,10 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Otomatis bersifat best-effort: berjalan saat aplikasi dibuka, bukan di latar
   belakang. 7 salinan terakhir disimpan di folder aplikasi.
 - Belum ada: pilihan folder untuk backup otomatis dan notifikasi.
+
+## Transaksi rutin
+
+- Tidak ada posting otomatis; transaksi baru dibuat saat pengguna mengonfirmasi.
+- Hanya occurrence yang sudah ditindak yang disimpan; yang menunggu dihitung dari aturan.
+- Keputusan untuk PRD bagian 14 (tanggal): tanggal yang tidak ada dipindah ke akhir bulan, akhir pekan tidak digeser, tanggal memakai kalender perangkat.
+- Notifikasi lokal (FR-R08) belum dibuat.

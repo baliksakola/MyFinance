@@ -7,3 +7,4 @@ export 'src/backup.dart';
 export 'src/importing.dart';
 export 'src/budgets.dart';
 export 'src/debts.dart';
+export 'src/recurring.dart';

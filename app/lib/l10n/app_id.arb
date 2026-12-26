@@ -346,5 +346,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "addRule": "Tambah transaksi rutin",
+  "noRules": "Belum ada tagihan atau transaksi rutin.",
+  "ruleName": "Nama (mis. Listrik, Netflix)",
+  "ruleAmount": "Nominal (kosongkan jika berubah-ubah)",
+  "allowOverride": "Nominal boleh diubah saat konfirmasi",
+  "amountVaries": "Nominal berubah-ubah",
+  "frequency": "Frekuensi",
+  "freqDaily": "Harian",
+  "freqWeekly": "Mingguan",
+  "freqMonthly": "Bulanan",
+  "freqYearly": "Tahunan",
+  "freqCustom": "Setiap beberapa hari",
+  "everyDays": "Jarak (hari)",
+  "badDays": "Isi 1 sampai 3650",
+  "firstDate": "Jadwal pertama",
+  "confirmOccurrence": "Konfirmasi & posting",
+  "skipOccurrence": "Lewati jadwal ini",
+  "postpone": "Tunda",
+  "editRule": "Ubah aturan",
+  "deactivate": "Nonaktifkan",
+  "activate": "Aktifkan lagi",
+  "ruleOff": "Nonaktif",
+  "skipped": "Dilewati",
+  "dueSoon": "Menunggu konfirmasi"
 }
