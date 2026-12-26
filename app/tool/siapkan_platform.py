@@ -36,6 +36,10 @@ if sys.argv[1] == "android":
           "compileOptions {\n        isCoreLibraryDesugaringEnabled = true")
     gradle.write_text(gradle.read_text() + '\ndependencies {\n'
                       '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n')
+    # file_picker mengompilasi Java 11 tetapi Kotlin 1.8; cukup jadi peringatan.
+    properties = pathlib.Path("android/gradle.properties")
+    properties.write_text(properties.read_text().rstrip("\n")
+                          + "\nkotlin.jvm.target.validation.mode=warning\n")
     activity = next(main.glob("kotlin/**/MainActivity.kt"))
     package = activity.read_text().splitlines()[0]
     # FragmentActivity untuk biometrik; FLAG_SECURE menyembunyikan isi layar.
