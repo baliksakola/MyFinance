@@ -132,5 +132,119 @@
         "type": "int"
       }
     }
+  },
+  "importData": "Import Excel / CSV",
+  "importHint": "Data disimpan sebagai draft dulu. Saldo berubah setelah Anda posting.",
+  "pickFile": "Pilih file .xlsx atau .csv",
+  "saveTemplate": "Simpan template Excel",
+  "importFailed": "Import gagal",
+  "emptyFile": "File tidak berisi data",
+  "tooManyRows": "Maksimal 5.000 baris per file",
+  "columnMapping": "Pemetaan kolom",
+  "descriptionColumn": "Deskripsi",
+  "badDate": "Tanggal tidak dikenali",
+  "badKind": "Jenis tidak dikenali",
+  "noAccountColumn": "Rekening kosong",
+  "badTarget": "Rekening tujuan kosong atau sama",
+  "importHistory": "Riwayat import",
+  "postAll": "Posting semua",
+  "cancelBatch": "Batalkan import",
+  "importedAsDraft": "{n} transaksi disimpan sebagai draft",
+  "@importedAsDraft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "saveAsDraft": "Simpan {n} transaksi sebagai draft",
+  "@saveAsDraft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSummary": "{ok} baris siap, {bad} bermasalah, {dup} mirip duplikat",
+  "@previewSummary": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "bad": {
+        "type": "int"
+      },
+      "dup": {
+        "type": "int"
+      }
+    }
+  },
+  "willCreateAccounts": "Rekening baru: {names}",
+  "@willCreateAccounts": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "willCreateCategories": "Kategori baru: {names}",
+  "@willCreateCategories": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rowProblem": "Baris {line}: {problem}",
+  "@rowProblem": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateRow": "Baris {line} mirip duplikat. Centang untuk tetap diimpor.",
+  "@duplicateRow": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "batchStatus": "{total} transaksi: {drafts} draft, {posted} diposting",
+  "@batchStatus": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "drafts": {
+        "type": "int"
+      },
+      "posted": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmPostBatch": "Posting {n} draft? Setelah diposting tidak bisa diedit.",
+  "@confirmPostBatch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmCancelBatch": "Batalkan {drafts} draft dan balikkan {posted} transaksi dari import ini?",
+  "@confirmCancelBatch": {
+    "placeholders": {
+      "drafts": {
+        "type": "int"
+      },
+      "posted": {
+        "type": "int"
+      }
+    }
   }
 }

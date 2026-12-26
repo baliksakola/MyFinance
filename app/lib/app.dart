@@ -11,6 +11,7 @@ import 'screens/activity.dart';
 import 'screens/add.dart';
 import 'screens/backup.dart';
 import 'screens/home.dart';
+import 'screens/import.dart';
 import 'screens/more.dart';
 import 'screens/security.dart';
 import 'screens/shell.dart';
@@ -43,6 +44,7 @@ class _FinTrackAppState extends State<FinTrackApp> {
             ('/more', MoreScreen()),
             ('/security', SecurityScreen()),
             ('/backup', BackupScreen()),
+            ('/import', ImportScreen()),
           ])
             GoRoute(
               path: path,

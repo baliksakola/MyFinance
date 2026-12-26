@@ -17,10 +17,20 @@ extension BackupData on FinTrackDatabase {
 
   /// Mengganti seluruh isi database. Atomik: jika gagal, data lama tetap ada.
   Future<void> importData(Map<String, Object?> data) async {
-    if (data['schema'] != schemaVersion) {
+    final schema = data['schema'];
+    if (schema is! int || schema < 1 || schema > schemaVersion) {
       throw const LedgerError('Versi backup tidak didukung.');
     }
-    final tables = data['tables'];
+    var found = data['tables'];
+    // Backup versi 1 belum punya tabel impor.
+    if (schema == 1 && found is Map) {
+      found = {
+        'import_batches': <Object?>[],
+        'import_items': <Object?>[],
+        ...found,
+      };
+    }
+    final tables = found;
     if (tables is! Map ||
         !allTables.every((t) => tables[t.actualTableName] is List)) {
       throw const LedgerError('Isi backup tidak lengkap.');

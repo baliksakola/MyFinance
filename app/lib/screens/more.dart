@@ -31,6 +31,12 @@ class MoreScreen extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.go('/backup'),
         ),
+        ListTile(
+          leading: const Icon(Icons.upload_file),
+          title: Text(t.importData),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go('/import'),
+        ),
         for (final (icon, label) in [
           (Icons.pie_chart_outline, t.budget),
           (Icons.handshake_outlined, t.debt),

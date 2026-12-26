@@ -46,16 +46,7 @@ class LedgerRepository {
           ),
         );
     if (openingBalance > 0) {
-      await db
-          .into(db.ledgerAccounts)
-          .insert(
-            LedgerAccountsCompanion.insert(
-              id: openingEquityId,
-              name: 'Saldo awal',
-              type: LedgerType.equity,
-            ),
-            mode: InsertMode.insertOrIgnore,
-          );
+      await ensureOpeningEquity();
       final txId = await createDraft(
         kind: TxKind.openingBalance,
         amount: openingBalance,
@@ -67,6 +58,17 @@ class LedgerRepository {
     }
     return (db.select(db.accounts)..where((a) => a.id.equals(id))).getSingle();
   });
+
+  Future<void> ensureOpeningEquity() => db
+      .into(db.ledgerAccounts)
+      .insert(
+        LedgerAccountsCompanion.insert(
+          id: openingEquityId,
+          name: 'Saldo awal',
+          type: LedgerType.equity,
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
 
   Future<String> createDraft({
     required TxKind kind,

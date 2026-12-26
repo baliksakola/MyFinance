@@ -132,5 +132,119 @@
         "type": "int"
       }
     }
+  },
+  "importData": "Import Excel / CSV",
+  "importHint": "Data is saved as drafts first. Balances change after you post.",
+  "pickFile": "Choose an .xlsx or .csv file",
+  "saveTemplate": "Save the Excel template",
+  "importFailed": "Import failed",
+  "emptyFile": "The file has no data",
+  "tooManyRows": "At most 5,000 rows per file",
+  "columnMapping": "Column mapping",
+  "descriptionColumn": "Description",
+  "badDate": "Unrecognised date",
+  "badKind": "Unrecognised type",
+  "noAccountColumn": "Missing account",
+  "badTarget": "Destination missing or same",
+  "importHistory": "Import history",
+  "postAll": "Post all",
+  "cancelBatch": "Cancel import",
+  "importedAsDraft": "{n} transactions saved as drafts",
+  "@importedAsDraft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "saveAsDraft": "Save {n} transactions as drafts",
+  "@saveAsDraft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSummary": "{ok} rows ready, {bad} with problems, {dup} possible duplicates",
+  "@previewSummary": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "bad": {
+        "type": "int"
+      },
+      "dup": {
+        "type": "int"
+      }
+    }
+  },
+  "willCreateAccounts": "New accounts: {names}",
+  "@willCreateAccounts": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "willCreateCategories": "New categories: {names}",
+  "@willCreateCategories": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rowProblem": "Row {line}: {problem}",
+  "@rowProblem": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateRow": "Row {line} looks like a duplicate. Tick to import it anyway.",
+  "@duplicateRow": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "batchStatus": "{total} transactions: {drafts} draft, {posted} posted",
+  "@batchStatus": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "drafts": {
+        "type": "int"
+      },
+      "posted": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmPostBatch": "Post {n} drafts? They cannot be edited afterwards.",
+  "@confirmPostBatch": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmCancelBatch": "Discard {drafts} drafts and reverse {posted} transactions from this import?",
+  "@confirmCancelBatch": {
+    "placeholders": {
+      "drafts": {
+        "type": "int"
+      },
+      "posted": {
+        "type": "int"
+      }
+    }
   }
 }

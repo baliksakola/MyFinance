@@ -14,7 +14,9 @@ class Shell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     final index = paths.indexOf(
-      const {'/security', '/backup'}.contains(location) ? '/more' : location,
+      const {'/security', '/backup', '/import'}.contains(location)
+          ? '/more'
+          : location,
     );
     return Scaffold(
       body: SafeArea(child: child),

@@ -94,6 +94,26 @@ class JournalLines extends Table {
       integer().check(const CustomExpression<bool>('amount > 0'))();
 }
 
+@DataClassName('ImportBatchRow')
+class ImportBatches extends Table {
+  TextColumn get id => text()();
+  TextColumn get fileName => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Transaksi yang berasal dari suatu batch impor.
+@DataClassName('ImportItemRow')
+class ImportItems extends Table {
+  TextColumn get transactionId => text().references(Transactions, #id)();
+  TextColumn get batchId => text().references(ImportBatches, #id)();
+
+  @override
+  Set<Column> get primaryKey => {transactionId};
+}
+
 @DriftDatabase(
   tables: [
     LedgerAccounts,
@@ -102,13 +122,15 @@ class JournalLines extends Table {
     Transactions,
     JournalEntries,
     JournalLines,
+    ImportBatches,
+    ImportItems,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -133,6 +155,12 @@ class FinTrackDatabase extends _$FinTrackDatabase {
             "BEGIN SELECT RAISE(ABORT, 'jurnal tidak boleh diubah'); END",
           );
         }
+      }
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(importBatches);
+        await m.createTable(importItems);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

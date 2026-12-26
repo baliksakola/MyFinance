@@ -23,6 +23,14 @@ langsung; semua penulisan ledger lewat `LedgerRepository`.
 - Saldo rekening boleh negatif (PRD tidak melarang).
 - Test ledger dan data dijalankan di GitHub Actions.
 
+## Import
+
+- XLSX (pembaca sendiri) dan CSV, maksimal 5.000 baris.
+- Selalu menjadi draft dalam satu batch; batch bisa diposting atau dibatalkan.
+- Duplikat: tanggal, jenis, nominal, akun, dan deskripsi sama. Tidak diimpor
+  kecuali dicentang.
+- Skema database versi 2 (tabel `import_batches`, `import_items`).
+
 ## Pengujian
 
 Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
@@ -38,7 +46,6 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 | Backup | Jadwal latar belakang dan lokasi di luar aplikasi |
 | Enkripsi | Pemulihan kunci (saat ini: tidak ada) |
 | Lampiran | Lokasi, batas ukuran, backup |
-| Import | Definisi duplikat |
 | Health Score | Formula |
 
 ## Keamanan
