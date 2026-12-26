@@ -4,7 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'planner.dart';
 
 /// Notifikasi lokal; tidak ada data yang keluar dari perangkat.
-abstract class Notifier {
+abstract class LocalNotifier {
   Future<bool> requestPermission();
 
   /// Mengganti seluruh jadwal yang belum tampil.
@@ -12,7 +12,7 @@ abstract class Notifier {
   Future<void> showNow(int id, String title, String body);
 }
 
-class DeviceNotifier implements Notifier {
+class DeviceNotifier implements LocalNotifier {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
 

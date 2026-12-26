@@ -9,7 +9,7 @@ import '../security/vault.dart';
 import 'notifier.dart';
 import 'planner.dart';
 
-final notifierProvider = Provider<Notifier>((ref) => DeviceNotifier());
+final notifierProvider = Provider<LocalNotifier>((ref) => DeviceNotifier());
 
 /// Dinaikkan saat pengaturan berubah agar jadwal disusun ulang.
 final notifyRevisionProvider = StateProvider<int>((ref) => 0);
@@ -19,7 +19,7 @@ Future<NotifySettings> loadNotifySettings(SecretStore store) async =>
 
 /// Menyusun ulang jadwal dan mengirim peringatan anggaran yang baru.
 Future<void> syncNotifications(
-  Notifier notifier,
+  LocalNotifier notifier,
   SecretStore store,
   Snapshot data,
   DateTime now,

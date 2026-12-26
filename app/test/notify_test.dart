@@ -20,7 +20,7 @@ class _Store implements SecretStore {
   Future<void> delete(String key) async => values.remove(key);
 }
 
-class _Notifier implements Notifier {
+class _FakeNotifier implements LocalNotifier {
   var scheduled = <Reminder>[];
   final shown = <String>[];
   @override
@@ -119,7 +119,7 @@ void main() {
 
   test('peringatan anggaran tidak diulang', () async {
     final store = _Store();
-    final notifier = _Notifier();
+    final notifier = _FakeNotifier();
     await store.write('notify', on.encode());
     await syncNotifications(notifier, store, await data(), now, t);
     await syncNotifications(notifier, store, await data(), now, t);
