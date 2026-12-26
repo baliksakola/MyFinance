@@ -1,0 +1,140 @@
+import 'package:drift/drift.dart';
+import 'package:fintrack_ledger/fintrack_ledger.dart';
+
+part 'database.g.dart';
+
+/// Bagan akun internal. Terpisah dari rekening yang dilihat pengguna.
+@DataClassName('LedgerAccountRow')
+class LedgerAccounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get type => textEnum<LedgerType>()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+enum AccountKind { cash, bank, eWallet, savings, other }
+
+/// Rekening pengguna (BCA, tunai, DANA, ...).
+@DataClassName('AccountRow')
+class Accounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => textEnum<AccountKind>()();
+  TextColumn get ledgerAccountId =>
+      text().unique().references(LedgerAccounts, #id)();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('CategoryRow')
+class Categories extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get parentId => text().nullable().references(Categories, #id)();
+  TextColumn get ledgerAccountId =>
+      text().unique().references(LedgerAccounts, #id)();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('TransactionRow')
+class Transactions extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => textEnum<TxKind>()();
+  TextColumn get status => textEnum<TxStatus>()();
+  IntColumn get amount =>
+      integer().check(const CustomExpression<bool>('amount > 0'))();
+  TextColumn get debitLedgerAccountId =>
+      text().references(LedgerAccounts, #id)();
+  TextColumn get creditLedgerAccountId =>
+      text().references(LedgerAccounts, #id)();
+
+  /// Tanggal kalender (YYYY-MM-DD), dibedakan dari timestamp.
+  TextColumn get date => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+
+  /// Diisi pada transaksi pengganti.
+  TextColumn get replacesId =>
+      text().nullable().unique().references(Transactions, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('JournalEntryRow')
+class JournalEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get transactionId => text().references(Transactions, #id)();
+
+  /// Unik: satu jurnal tidak bisa direversal dua kali.
+  TextColumn get reversesEntryId =>
+      text().nullable().unique().references(JournalEntries, #id)();
+  TextColumn get date => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('JournalLineRow')
+class JournalLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entryId => text().references(JournalEntries, #id)();
+  TextColumn get ledgerAccountId => text().references(LedgerAccounts, #id)();
+  TextColumn get side => textEnum<Side>()();
+  IntColumn get amount =>
+      integer().check(const CustomExpression<bool>('amount > 0'))();
+}
+
+@DriftDatabase(
+  tables: [
+    LedgerAccounts,
+    Accounts,
+    Categories,
+    Transactions,
+    JournalEntries,
+    JournalLines,
+  ],
+)
+class FinTrackDatabase extends _$FinTrackDatabase {
+  FinTrackDatabase(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement('CREATE INDEX idx_tx_date ON transactions (date)');
+      await customStatement(
+        'CREATE INDEX idx_tx_status ON transactions (status)',
+      );
+      await customStatement(
+        'CREATE INDEX idx_line_account ON journal_lines (ledger_account_id)',
+      );
+      await customStatement(
+        'CREATE INDEX idx_line_entry ON journal_lines (entry_id)',
+      );
+      // Jurnal tidak boleh diubah atau dihapus.
+      for (final table in ['journal_entries', 'journal_lines']) {
+        for (final action in ['UPDATE', 'DELETE']) {
+          await customStatement(
+            'CREATE TRIGGER ${table}_no_${action.toLowerCase()} '
+            'BEFORE $action ON $table '
+            "BEGIN SELECT RAISE(ABORT, 'jurnal tidak boleh diubah'); END",
+          );
+        }
+      }
+    },
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+}
