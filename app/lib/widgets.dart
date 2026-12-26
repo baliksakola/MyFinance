@@ -82,7 +82,8 @@ class TransactionTile extends ConsumerWidget {
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           [
-            tx.date,
+            DateFormat.yMMMd(context.localeName)
+                .format(DateTime.parse(tx.date)),
             label,
             tx.description,
           ].where((s) => s.isNotEmpty).join(' · '),
