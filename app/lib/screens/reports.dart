@@ -166,6 +166,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                     ),
                     today,
                     families: data.families,
+                    tags: data.tags,
                   ),
                   names: data.names,
                 ),

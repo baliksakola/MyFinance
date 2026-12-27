@@ -25,6 +25,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _description = TextEditingController();
+  final _tags = TextEditingController();
   var _kind = TxKind.expense;
   String? _account;
   String? _other;
@@ -93,6 +94,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   void dispose() {
     _amount.dispose();
     _description.dispose();
+    _tags.dispose();
     super.dispose();
   }
 
@@ -119,11 +121,13 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               : null,
           description: _description.text.trim(),
         );
+        await repo.setTags(id, parseTags(_tags.text));
         if (post) await repo.post(id);
       });
       messenger.showSnackBar(SnackBar(content: Text(t.saved)));
       _amount.clear();
       _description.clear();
+      _tags.clear();
     } on LedgerError catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text('${t.failed}: ${e.message}')),
@@ -160,6 +164,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         if (_account == null && accounts.containsKey(preferred)) {
           _account = preferred;
         }
+
+        final usedTags = {for (final names in data.tags.values) ...names};
 
         final templates = ref.watch(_templatesProvider).valueOrNull ?? const [];
 
@@ -287,6 +293,35 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                 controller: _description,
                 decoration: InputDecoration(labelText: t.description),
               ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('tags'),
+                controller: _tags,
+                decoration: InputDecoration(
+                  labelText: t.tags,
+                  hintText: t.tagsHint,
+                ),
+                validator: (v) {
+                  final names = parseTags(v ?? '');
+                  return names.length > maxTags ||
+                          names.any((n) => n.length > maxTagLength)
+                      ? t.badTags
+                      : null;
+                },
+              ),
+              if (usedTags.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final tag in usedTags.take(8))
+                      ActionChip(
+                        label: Text('#$tag'),
+                        onPressed: () =>
+                            _tags.text = parseTags('${_tags.text},$tag')
+                                .join(', '),
+                      ),
+                  ],
+                ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => _save(post: true),

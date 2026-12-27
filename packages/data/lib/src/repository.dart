@@ -3,6 +3,7 @@ import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:uuid/uuid.dart';
 
 import 'database.dart';
+import 'tags.dart';
 
 const openingEquityId = 'equity:opening-balance';
 
@@ -145,6 +146,7 @@ class LedgerRepository {
       description: description,
       replacesId: id,
     );
+    await copyTags(id, newId);
     await _post(await transaction(newId));
     return newId;
   });

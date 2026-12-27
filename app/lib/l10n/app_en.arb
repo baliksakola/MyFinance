@@ -584,5 +584,8 @@
   "hasLimit": "Set an end",
   "limitCount": "Number of payments (e.g. 6 or 12)",
   "deleteRule": "Delete bill",
-  "upcomingEmpty": "No bills waiting."
+  "upcomingEmpty": "No bills waiting.",
+  "tags": "Tags (optional)",
+  "tagsHint": "e.g. holiday, office",
+  "badTags": "Up to 10 tags, 30 characters each"
 }

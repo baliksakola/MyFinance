@@ -105,6 +105,7 @@ class TransactionTile extends ConsumerWidget {
                 .format(DateTime.parse(tx.date)),
             label,
             tx.description,
+            for (final tag in data.tags[tx.id] ?? const <String>[]) '#$tag',
           ].where((s) => s.isNotEmpty).join(' · '),
         ),
         trailing: Text(

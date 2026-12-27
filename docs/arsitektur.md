@@ -159,3 +159,7 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 ## Tagihan
 
 Tagihan adalah aturan rutin berjenis pengeluaran; tidak ada tabel tagihan terpisah. Skema 8 menambah `recurring_rules.end_date` (kosong = tanpa batas) dan frekuensi `once` untuk sekali bayar. Membayar berarti mengonfirmasi satu jadwal: satu transaksi pengeluaran dari rekening yang dipilih. Pembatalan memakai pembalikan transaksi, lalu jadwalnya kembali belum lunas. Aturan hanya bisa dihapus jika belum pernah menjadi transaksi. Nominal berlaku untuk semua jadwal; nominal satu pembayaran bisa diganti saat membayar. Pengingat tagihan muncul sebelum dan pada hari jatuh tempo.
+
+## Tag
+
+Skema 9 menambah `tags` dan `transaction_tags`. Nama tag unik tanpa membedakan huruf besar, paling banyak 10 per transaksi dan 30 huruf per tag. Tag diisi saat mencatat, ikut tersalin saat koreksi dan duplikasi, bisa dicari di Aktivitas, dan ikut dalam backup serta arsip lengkap. Mengubah tag transaksi yang sudah ada belum disediakan. CSV transaksi belum memuat tag.

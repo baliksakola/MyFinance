@@ -171,6 +171,23 @@ void main() {
     await stop(tester, db);
   });
 
+  testWidgets('tag diisi saat mencatat dan tampil di aktivitas', (
+    tester,
+  ) async {
+    final db = await start(tester);
+    await addAccount(tester);
+    await tapText(tester, 'Tambah');
+    await tester.enterText(find.byKey(const Key('amount')), '50000');
+    await choose(tester, const Key('account'), 'BCA');
+    await choose(tester, const Key('other-expense'), 'Makanan');
+    await tester.enterText(find.byKey(const Key('tags')), '#jajan, kantor');
+    await tapText(tester, 'Posting');
+    await tapText(tester, 'OK');
+    await tapText(tester, 'Aktivitas');
+    expect(find.textContaining('#jajan'), findsOneWidget);
+    await stop(tester, db);
+  });
+
   testWidgets('ubah rekening, jadikan default, dan lihat riwayat', (
     tester,
   ) async {

@@ -584,5 +584,8 @@
   "hasLimit": "Tentukan batas akhir",
   "limitCount": "Jumlah pembayaran (mis. 6 atau 12)",
   "deleteRule": "Hapus tagihan",
-  "upcomingEmpty": "Tidak ada tagihan yang menunggu."
+  "upcomingEmpty": "Tidak ada tagihan yang menunggu.",
+  "tags": "Tag (opsional)",
+  "tagsHint": "mis. liburan, kantor",
+  "badTags": "Paling banyak 10 tag, tiap tag 30 huruf"
 }

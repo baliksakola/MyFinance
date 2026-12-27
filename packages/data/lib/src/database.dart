@@ -227,6 +227,24 @@ class TransactionTemplates extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('TagRow')
+class Tags extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().unique()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class TransactionTags extends Table {
+  TextColumn get transactionId =>
+      text().references(Transactions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tagId => text().references(Tags, #id)();
+
+  @override
+  Set<Column> get primaryKey => {transactionId, tagId};
+}
+
 @DriftDatabase(
   tables: [
     LedgerAccounts,
@@ -243,13 +261,15 @@ class TransactionTemplates extends Table {
     RecurringRules,
     RecurringOccurrences,
     TransactionTemplates,
+    Tags,
+    TransactionTags,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -303,6 +323,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       // Sebelum versi 5 tabelnya baru dibuat di atas, sudah lengkap.
       if (from >= 5 && from < 8) {
         await m.addColumn(recurringRules, recurringRules.endDate);
+      }
+      if (from < 9) {
+        await m.createTable(tags);
+        await m.createTable(transactionTags);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

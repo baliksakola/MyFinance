@@ -64,14 +64,15 @@ class TxFilter {
   );
 }
 
-/// Setiap kata harus cocok dengan catatan, nama rekening atau kategori, atau
-/// nominal. Titik pemisah ribuan diabaikan.
+/// Setiap kata harus cocok dengan catatan, nama rekening atau kategori, tag,
+/// atau nominal. Titik pemisah ribuan diabaikan.
 List<TransactionRow> filterTransactions(
   List<TransactionRow> transactions,
   Map<String, String> names,
   TxFilter filter,
   DateTime today, {
   Map<String, Set<String>> families = const {},
+  Map<String, List<String>> tags = const {},
 }) {
   final category = filter.categoryId;
   final family = category == null ? null : families[category] ?? {category};
@@ -100,6 +101,7 @@ List<TransactionRow> filterTransactions(
               names[t.debitLedgerAccountId] ?? '',
               names[t.creditLedgerAccountId] ?? '',
               '${t.amount}',
+              for (final tag in tags[t.id] ?? const <String>[]) '#$tag',
             ].join('\n').toLowerCase().contains,
           ))
         t,

@@ -73,6 +73,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         _filter,
         ref.watch(clockProvider)(),
         families: data.families,
+        tags: data.tags,
       );
       final memory = ref.watch(searchMemoryProvider);
       final notifier = ref.read(searchMemoryProvider.notifier);

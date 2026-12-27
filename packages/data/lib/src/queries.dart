@@ -8,6 +8,7 @@ import 'debts.dart';
 import 'recurring.dart';
 import 'reports.dart';
 import 'repository.dart';
+import 'tags.dart';
 
 class AccountBalance {
   const AccountBalance(this.account, this.balance);
@@ -36,7 +37,11 @@ class Snapshot {
     required this.families,
     required this.cashFlow,
     required this.netWorth,
+    this.tags = const {},
   });
+
+  /// Nama tag per id transaksi.
+  final Map<String, List<String>> tags;
 
   final List<DebtStatus> debts;
   final List<RecurringStatus> recurring;
@@ -114,6 +119,8 @@ extension LedgerQueries on LedgerRepository {
           db.debtEntries,
           db.recurringRules,
           db.recurringOccurrences,
+          db.tags,
+          db.transactionTags,
         },
       )
       .watch()
@@ -171,6 +178,7 @@ extension LedgerQueries on LedgerRepository {
       families: await categoryFamilies(),
       cashFlow: await monthlyCashFlow(month, 6),
       netWorth: await netWorth(),
+      tags: await tagsByTransaction(),
     );
   });
 }

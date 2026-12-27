@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'database.dart';
 import 'repository.dart';
+import 'tags.dart';
 
 const _simple = {TxKind.income, TxKind.expense, TxKind.transfer};
 
@@ -57,7 +58,7 @@ extension LedgerTemplates on LedgerRepository {
         if (!_simple.contains(old.kind)) {
           throw const LedgerError('Transaksi ini tidak bisa diduplikasi.');
         }
-        return createDraft(
+        final copy = await createDraft(
           kind: old.kind,
           amount: old.amount,
           debitLedgerAccountId: old.debitLedgerAccountId,
@@ -65,5 +66,7 @@ extension LedgerTemplates on LedgerRepository {
           date: date,
           description: old.description,
         );
+        await copyTags(id, copy);
+        return copy;
       });
 }
