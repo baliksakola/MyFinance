@@ -123,3 +123,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - Hanya untuk pengguna tanpa rekening. PIN dibuat oleh layar kunci lebih dulu.
 - Belum ada: template profil (isinya belum ditentukan PRD).
+
+## Arsip lengkap
+
+- ZIP berisi `transaksi.csv` dan satu JSON per tabel. Tidak dienkripsi, bukan untuk restore.
+- Lampiran belum ada, sehingga belum disertakan.

@@ -456,5 +456,7 @@
   "firstBudgetHint": "Batas total pengeluaran sebulan. Boleh dilewati.",
   "readyTitle": "Siap dipakai",
   "readyBody": "Aktifkan backup di Lainnya → Backup agar data tidak hilang jika ponsel rusak.",
-  "openApp": "Buka FinTrack"
+  "openApp": "Buka FinTrack",
+  "completeArchive": "Arsip lengkap (ZIP)",
+  "completeArchiveHint": "Semua data dalam CSV dan JSON. Bukan pengganti backup."
 }

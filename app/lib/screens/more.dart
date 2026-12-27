@@ -1,13 +1,18 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../export/complete_archive.dart';
 import '../format.dart';
+import '../providers.dart';
+import '../widgets.dart';
 
-class MoreScreen extends StatelessWidget {
+class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -73,6 +78,12 @@ class MoreScreen extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.go('/categories'),
         ),
+        ListTile(
+          leading: const Icon(Icons.folder_zip_outlined),
+          title: Text(t.completeArchive),
+          subtitle: Text(t.completeArchiveHint),
+          onTap: () => _saveArchive(context, ref),
+        ),
         for (final (icon, label) in [(Icons.savings_outlined, t.goals)])
           ListTile(
             enabled: false,
@@ -82,5 +93,23 @@ class MoreScreen extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+Future<void> _saveArchive(BuildContext context, WidgetRef ref) async {
+  final t = context.t;
+  final messenger = ScaffoldMessenger.of(context);
+  final db = ref.read(repositoryProvider).db;
+  final today = isoDate(ref.read(clockProvider)());
+  if (!await confirm(context, t.exportWarning)) return;
+  try {
+    final path = await FilePicker.platform.saveFile(
+      fileName: 'fintrack-arsip-$today.zip',
+      bytes: await writeArchive(db),
+    );
+    if (path != null) messenger.showSnackBar(SnackBar(content: Text(t.saved)));
+  } catch (e) {
+    debugPrint('Arsip gagal: $e');
+    messenger.showSnackBar(SnackBar(content: Text(t.failed)));
   }
 }

@@ -456,5 +456,7 @@
   "firstBudgetHint": "A limit for total monthly spending. Optional.",
   "readyTitle": "All set",
   "readyBody": "Turn on backup in More → Backup so data is not lost if the phone breaks.",
-  "openApp": "Open FinTrack"
+  "openApp": "Open FinTrack",
+  "completeArchive": "Complete archive (ZIP)",
+  "completeArchiveHint": "All data as CSV and JSON. Not a replacement for backup."
 }
