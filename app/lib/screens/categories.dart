@@ -21,8 +21,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   Future<List<CategoryInfo>>? _list;
 
-  void _reload() =>
-      setState(() => _list = ref.read(repositoryProvider).allCategories());
+  // Harus berbadan blok: setState menolak closure yang mengembalikan Future.
+  void _reload() {
+    setState(() {
+      _list = ref.read(repositoryProvider).allCategories();
+    });
+  }
 
   Future<void> _edit({CategoryInfo? current, CategoryInfo? parent}) async {
     await showDialog<void>(

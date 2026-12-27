@@ -3,11 +3,14 @@ import 'package:drift/native.dart';
 import 'package:fintrack/app.dart';
 import 'package:fintrack/format.dart';
 import 'package:fintrack/providers.dart';
+import 'package:fintrack/security/vault.dart';
 import 'package:fintrack_data/fintrack_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'security_test.dart' show MemoryStore;
 
 Future<FinTrackDatabase> start(
   WidgetTester tester, {
@@ -26,6 +29,7 @@ Future<FinTrackDatabase> start(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
+        vaultProvider.overrideWithValue(Vault(MemoryStore())),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 26)),
       ],
       child: FinTrackApp(locale: const Locale('id'), themeMode: mode),
