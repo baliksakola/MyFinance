@@ -6,7 +6,7 @@ import 'database.dart';
 import 'repository.dart';
 
 /// [custom] = setiap sekian hari.
-enum Frequency { daily, weekly, monthly, yearly, custom }
+enum Frequency { daily, weekly, monthly, yearly, custom, once }
 
 /// Jadwal ke-[index] (mulai 0). Tanggal yang tidak ada di suatu bulan dipindah
 /// ke akhir bulan, lalu kembali ke tanggal asal di bulan berikutnya.
@@ -36,6 +36,8 @@ String scheduleDate(
     Frequency.monthly => monthly(index),
     Frequency.yearly => monthly(12 * index),
     Frequency.custom => days(interval * index),
+    // Hanya satu jadwal; indeks berikutnya sengaja jauh di masa depan.
+    Frequency.once => index == 0 ? first : DateTime.utc(9999, 12, 31),
   };
   return date.toIso8601String().substring(0, 10);
 }
@@ -69,8 +71,28 @@ class RecurringStatus {
   /// Terbaru lebih dulu.
   final List<OccurrenceRecord> records;
 
-  /// Semua yang sudah jatuh tempo sampai [today] ditambah satu berikutnya,
-  /// paling banyak 100, urut tanggal. Kosong jika aturan nonaktif.
+  /// Tanggal jadwal terakhir yang mungkin; null berarti tanpa batas.
+  String? get end =>
+      rule.frequency == Frequency.once ? rule.startDate : rule.endDate;
+
+  /// Seluruh tanggal jadwal aturan yang berbatas, paling banyak 600.
+  List<String> get allDates {
+    final last = end;
+    if (last == null) return const [];
+    return [
+      for (var i = 0; i < 600; i++)
+        if (scheduleDate(rule.startDate, rule.frequency, rule.interval, i)
+            case final due when due.compareTo(last) <= 0)
+          due,
+    ];
+  }
+
+  /// Jadwal yang dibayar (bukan dilewati).
+  int get paidCount => records.where((r) => r.done && !r.row.skipped).length;
+
+  /// Jadwal berbatas: semua yang belum selesai. Tanpa batas: yang sudah jatuh
+  /// tempo sampai [today] ditambah satu berikutnya. Paling banyak 100, urut
+  /// tanggal. Kosong jika aturan nonaktif.
   List<Occurrence> pending(String today) {
     if (!rule.isActive) return const [];
     final byDue = {for (final r in records) r.row.dueDate: r};
@@ -82,10 +104,12 @@ class RecurringStatus {
         rule.interval,
         i,
       );
+      final last = end;
+      if (last != null && due.compareTo(last) > 0) break;
       final record = byDue[due];
       if (record?.done ?? false) continue;
       result.add(Occurrence(due, record?.row.movedTo ?? due));
-      if (due.compareTo(today) > 0) break;
+      if (last == null && due.compareTo(today) > 0) break;
     }
     return result..sort((a, b) => a.date.compareTo(b.date));
   }
@@ -105,6 +129,7 @@ extension LedgerRecurring on LedgerRepository {
     int? amount,
     bool allowOverride = true,
     int interval = 1,
+    String? endDate,
   }) => db.transaction(() async {
     if (name.trim().isEmpty) throw const LedgerError('Nama wajib diisi.');
     if (!const {
@@ -121,6 +146,25 @@ extension LedgerRecurring on LedgerRepository {
     if (interval < 1 || interval > 3650) {
       throw const LedgerError('Jarak hari harus 1 sampai 3650.');
     }
+    if (frequency == Frequency.once) endDate = null;
+    if (endDate != null && endDate!.compareTo(startDate) < 0) {
+      throw const LedgerError('Batas akhir tidak boleh sebelum tanggal mulai.');
+    }
+    if (id != null && (endDate != null || frequency == Frequency.once)) {
+      final old = await (db.select(
+        db.recurringRules,
+      )..where((r) => r.id.equals(id))).getSingle();
+      final moved =
+          old.startDate != startDate ||
+          old.frequency != frequency ||
+          old.interval != interval;
+      if (moved && (await _status(old)).records.any((r) => r.done)) {
+        throw const LedgerError(
+          'Jadwal yang sudah berjalan tidak bisa diubah. '
+          'Nonaktifkan lalu buat yang baru.',
+        );
+      }
+    }
     final ruleId = id ?? const Uuid().v4();
     await db
         .into(db.recurringRules)
@@ -136,6 +180,7 @@ extension LedgerRecurring on LedgerRepository {
             frequency: frequency,
             interval: interval,
             startDate: startDate,
+            endDate: Value(endDate),
           ),
         );
     return ruleId;
@@ -145,6 +190,27 @@ extension LedgerRecurring on LedgerRepository {
       (db.update(db.recurringRules)..where((r) => r.id.equals(ruleId))).write(
         RecurringRulesCompanion(isActive: Value(active)),
       );
+
+  /// Hanya untuk aturan yang belum pernah menjadi transaksi; selain itu
+  /// nonaktifkan agar riwayatnya tetap utuh.
+  Future<void> deleteRule(String ruleId) => db.transaction(() async {
+    final used =
+        await (db.select(db.recurringOccurrences)..where(
+              (o) => o.ruleId.equals(ruleId) & o.transactionId.isNotNull(),
+            ))
+            .get();
+    if (used.isNotEmpty) {
+      throw const LedgerError(
+        'Sudah pernah dibayar. Nonaktifkan saja agar riwayatnya tetap ada.',
+      );
+    }
+    await (db.delete(
+      db.recurringOccurrences,
+    )..where((o) => o.ruleId.equals(ruleId))).go();
+    await (db.delete(
+      db.recurringRules,
+    )..where((r) => r.id.equals(ruleId))).go();
+  });
 
   Future<RecurringStatus> _status(RecurringRuleRow rule) async {
     final query =
@@ -189,6 +255,12 @@ extension LedgerRecurring on LedgerRepository {
     if (record?.done ?? false) {
       throw const LedgerError('Jadwal ini sudah diselesaikan.');
     }
+    final last = rule.frequency == Frequency.once
+        ? rule.startDate
+        : rule.endDate;
+    if (last != null && dueDate.compareTo(last) > 0) {
+      throw const LedgerError('Tanggal tidak ada dalam jadwal.');
+    }
     if (record == null) {
       var i = 0;
       String at() =>
@@ -228,6 +300,7 @@ extension LedgerRecurring on LedgerRepository {
     String dueDate, {
     required String date,
     int? amount,
+    String? accountId,
   }) => db.transaction(() async {
     final (rule, record) = await _open(ruleId, dueDate);
     final fixed = rule.amount;
@@ -237,11 +310,12 @@ extension LedgerRecurring on LedgerRepository {
       throw const LedgerError('Nominal aturan ini tidak boleh diubah.');
     }
     final income = rule.kind == TxKind.income;
+    final account = accountId ?? rule.accountId;
     final id = await createDraft(
       kind: rule.kind,
       amount: value,
-      debitLedgerAccountId: income ? rule.accountId : rule.otherId,
-      creditLedgerAccountId: income ? rule.otherId : rule.accountId,
+      debitLedgerAccountId: income ? account : rule.otherId,
+      creditLedgerAccountId: income ? rule.otherId : account,
       date: date,
       description: rule.name,
     );

@@ -52,7 +52,7 @@
   "budget": "Budget",
   "debt": "Debt & Credit",
   "goals": "Savings & Goals",
-  "bills": "Bills & Recurring",
+  "bills": "Bills",
   "reports": "Reports",
   "security": "Security",
   "backup": "Backup & Restore",
@@ -347,7 +347,7 @@
       }
     }
   },
-  "addRule": "Add recurring item",
+  "addRule": "Add bill / recurring",
   "noRules": "No bills or recurring items yet.",
   "ruleName": "Name (e.g. Electricity, Netflix)",
   "ruleAmount": "Amount (leave empty if it varies)",
@@ -496,5 +496,93 @@
   "duplicated": "New draft created with today's date",
   "saveFavorite": "Save as template",
   "templateName": "Template name",
-  "deleteTemplate": "Delete this template?"
+  "deleteTemplate": "Delete this template?",
+  "freqOnce": "One time",
+  "billsDueMonth": "Due this month",
+  "billsSummary": "{count} bills · {open} unpaid",
+  "@billsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "billsVaries": "Excludes {count} bills with a variable amount",
+  "@billsVaries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "byMonth": "By month",
+  "byLoan": "By installment",
+  "monthSummary": "{count} bills · {amount}",
+  "@monthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLate": "{days} days late",
+  "@daysLate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLeft": "{days} days left",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "loanRemaining": "Remaining installments",
+  "loanLeft": "{amount} left",
+  "@loanLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanProgress": "{paid} of {total} paid · ends {date}",
+  "@loanProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidHistory": "Paid bills",
+  "paidOn": "Paid {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allBills": "All bills and recurring",
+  "payBill": "Pay",
+  "hasLimit": "Set an end",
+  "limitCount": "Number of payments (e.g. 6 or 12)",
+  "deleteRule": "Delete bill",
+  "upcomingEmpty": "No bills waiting."
 }

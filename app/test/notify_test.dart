@@ -94,8 +94,9 @@ void main() {
   test('jadwal H-1, tanpa nama dan nominal secara bawaan', () async {
     final plan = planReminders(await data(), on, now, t);
     expect(plan.first.at, DateTime(2027, 1, 4, 9));
-    expect(plan[1].at, DateTime(2027, 1, 9, 9));
-    expect(plan.length, 5);
+    expect(plan[1].at, DateTime(2027, 1, 5, 9)); // hari jatuh tempo tagihan
+    expect(plan[2].at, DateTime(2027, 1, 9, 9));
+    expect(plan.length, 8);
     for (final r in plan) {
       expect(r.body, isNot(contains('Listrik')));
       expect(r.body, isNot(contains('PayLater')));
@@ -124,6 +125,6 @@ void main() {
     await syncNotifications(notifier, store, await data(), now, t);
     await syncNotifications(notifier, store, await data(), now, t);
     expect(notifier.shown, hasLength(1));
-    expect(notifier.scheduled, hasLength(5));
+    expect(notifier.scheduled, hasLength(8));
   });
 }

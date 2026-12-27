@@ -126,4 +126,75 @@ void main() {
     final restored = (await LedgerRepository(other).recurringStatuses()).single;
     expect(restored.pending(today).first.date, '2026-11-30');
   });
+
+  test('cicilan berbatas: berhenti, bisa dibayar dari rekening lain', () async {
+    final cash = await repo.createAccount(
+      name: 'Dompet',
+      kind: AccountKind.cash,
+      date: today,
+      openingBalance: 500000,
+    );
+    final id = await repo.saveRule(
+      name: 'Cicilan HP',
+      kind: TxKind.expense,
+      accountId: bank.ledgerAccountId,
+      otherId: await category(),
+      frequency: Frequency.monthly,
+      startDate: '2027-01-05',
+      endDate: '2027-03-05',
+      amount: 100000,
+    );
+    expect((await only()).pending(today).map((o) => o.date), [
+      '2027-01-05',
+      '2027-02-05',
+      '2027-03-05',
+    ]);
+    await expectLater(
+      repo.confirmOccurrence(id, '2027-04-05', date: today),
+      throwsA(isA<LedgerError>()),
+    );
+
+    await repo.confirmOccurrence(
+      id,
+      '2027-01-05',
+      date: today,
+      accountId: cash.ledgerAccountId,
+    );
+    expect(await money(), 1000000);
+    expect(await repo.balance(cash.ledgerAccountId), 400000);
+    final status = await only();
+    expect((status.paidCount, status.allDates.length), (1, 3));
+
+    // Yang sudah dibayar tidak boleh dihapus atau digeser jadwalnya.
+    await expectLater(repo.deleteRule(id), throwsA(isA<LedgerError>()));
+    await expectLater(
+      repo.saveRule(
+        id: id,
+        name: 'Cicilan HP',
+        kind: TxKind.expense,
+        accountId: bank.ledgerAccountId,
+        otherId: await category(),
+        frequency: Frequency.monthly,
+        startDate: '2027-01-10',
+        endDate: '2027-03-10',
+        amount: 100000,
+      ),
+      throwsA(isA<LedgerError>()),
+    );
+  });
+
+  test('sekali bayar: satu jadwal, bisa dihapus jika belum dibayar', () async {
+    final id = await repo.saveRule(
+      name: 'Pajak motor',
+      kind: TxKind.expense,
+      accountId: bank.ledgerAccountId,
+      otherId: await category(),
+      frequency: Frequency.once,
+      startDate: '2027-02-01',
+      amount: 250000,
+    );
+    expect((await only()).pending(today).map((o) => o.date), ['2027-02-01']);
+    await repo.deleteRule(id);
+    expect(await repo.recurringStatuses(), isEmpty);
+  });
 }

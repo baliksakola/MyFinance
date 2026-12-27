@@ -107,8 +107,9 @@ List<Reminder> planReminders(
     String title,
     String generic,
     String name,
-    int? amount,
-  ) {
+    int? amount, {
+    bool sameDay = false,
+  }) {
     final due = DateTime.parse(date);
     final at = DateTime(
       due.year,
@@ -117,13 +118,25 @@ List<Reminder> planReminders(
       settings.hour,
       settings.minute,
     );
-    if (!at.isAfter(now) || date.compareTo(horizon) > 0) return;
+    if (date.compareTo(horizon) > 0) return;
     final detail = [
       name,
       DateFormat.MMMd(t.localeName).format(due),
       if (amount != null) 'Rp${number.format(amount)}',
     ].join(' · ');
-    result.add(Reminder(at, title, settings.details ? detail : generic));
+    final body = settings.details ? detail : generic;
+    if (at.isAfter(now)) result.add(Reminder(at, title, body));
+    // Tagihan diingatkan sekali lagi pada hari jatuh temponya.
+    final onDue = DateTime(
+      due.year,
+      due.month,
+      due.day,
+      settings.hour,
+      settings.minute,
+    );
+    if (sameDay && settings.daysBefore > 0 && onDue.isAfter(now)) {
+      result.add(Reminder(onDue, title, body));
+    }
   }
 
   if (settings.bills) {
@@ -135,6 +148,7 @@ List<Reminder> planReminders(
           t.notifyBill,
           s.rule.name,
           s.rule.amount,
+          sameDay: true,
         );
       }
     }

@@ -186,6 +186,9 @@ class RecurringRules extends Table {
   TextColumn get frequency => textEnum<Frequency>()();
   IntColumn get interval => integer()();
   TextColumn get startDate => text()();
+
+  /// Jadwal terakhir yang mungkin; null berarti tanpa batas.
+  TextColumn get endDate => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
@@ -246,7 +249,7 @@ class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -296,6 +299,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       }
       if (from < 7) {
         await m.createTable(transactionTemplates);
+      }
+      // Sebelum versi 5 tabelnya baru dibuat di atas, sudah lengkap.
+      if (from >= 5 && from < 8) {
+        await m.addColumn(recurringRules, recurringRules.endDate);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

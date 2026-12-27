@@ -76,70 +76,307 @@ Future<void> _sheet(BuildContext context, Widget child) =>
       ),
     );
 
-class RecurringScreen extends ConsumerWidget {
+class RecurringScreen extends ConsumerStatefulWidget {
   const RecurringScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecurringScreen> createState() => _RecurringScreenState();
+}
+
+class _RecurringScreenState extends ConsumerState<RecurringScreen> {
+  var _byLoan = false;
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.t;
-    final today = isoDate(ref.watch(clockProvider)());
+    final now = ref.watch(clockProvider)();
+    final today = isoDate(now);
+    final monthEnd = isoDate(DateTime(now.year, now.month + 1, 0));
     final hidden = ref.watch(hideAmountsProvider);
+    final theme = Theme.of(context);
+    String money(int amount) => rupiah(context, amount, hidden: hidden);
 
     return SnapshotView(
-      builder: (context, data) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(t.bills, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 12),
-          if (data.recurring.isEmpty) EmptyState(t.noRules),
-          for (final s in data.recurring) ...[
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    title: Text(s.rule.name),
-                    subtitle: Text(
-                      [
-                        _frequency(context, s.rule.frequency),
-                        s.rule.amount == null
-                            ? t.amountVaries
-                            : rupiah(context, s.rule.amount!, hidden: hidden),
-                        if (!s.rule.isActive) t.ruleOff,
-                      ].join(' · '),
-                    ),
-                    trailing: const Icon(Icons.more_horiz),
-                    onTap: () => _ruleActions(context, ref, data, s),
+      builder: (context, data) {
+        final bills = [
+          for (final s in data.recurring)
+            if (s.rule.kind == TxKind.expense) s,
+        ];
+        final waiting = [
+          for (final s in bills)
+            for (final o in s.pending(monthEnd)) (s, o),
+        ]..sort((a, b) => a.$2.date.compareTo(b.$2.date));
+        final thisMonth = [
+          for (final w in waiting)
+            if (w.$2.date.compareTo(monthEnd) <= 0) w,
+        ];
+        final varies = thisMonth.where((w) => w.$1.rule.amount == null).length;
+        final loans = [
+          for (final s in bills)
+            if (s.rule.isActive && s.allDates.length > 1) s,
+        ];
+        final paid = [
+          for (final s in bills)
+            for (final r in s.records)
+              if (r.done && r.transaction != null) (s, r.transaction!),
+        ]..sort((a, b) => b.$2.date.compareTo(a.$2.date));
+        final months = <String, List<(RecurringStatus, Occurrence)>>{};
+        for (final w in waiting) {
+          months.putIfAbsent(w.$2.date.substring(0, 7), () => []).add(w);
+        }
+        int total(Iterable<(RecurringStatus, Occurrence)> items) =>
+            items.fold(0, (sum, w) => sum + (w.$1.rule.amount ?? 0));
+
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(t.bills, style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 12),
+            if (data.recurring.isEmpty) EmptyState(t.noRules),
+            if (bills.isNotEmpty) ...[
+              Card(
+                color: theme.colorScheme.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.billsDueMonth),
+                      Text(
+                        money(total(thisMonth)),
+                        key: const Key('bills-due'),
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      Text(
+                        t.billsSummary(
+                          bills.where((s) => s.rule.isActive).length,
+                          thisMonth.length,
+                        ),
+                      ),
+                      if (varies > 0) Text(t.billsVaries(varies)),
+                    ],
                   ),
-                  for (final o in s.pending(today))
-                    ListTile(
-                      dense: true,
-                      leading: Icon(
-                        o.date.compareTo(today) < 0
-                            ? Icons.error_outline
-                            : Icons.schedule,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (loans.isNotEmpty) ...[
+                SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: false, label: Text(t.byMonth)),
+                    ButtonSegment(value: true, label: Text(t.byLoan)),
+                  ],
+                  selected: {_byLoan},
+                  onSelectionChanged: (s) => setState(() => _byLoan = s.first),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ],
+            if (_byLoan && loans.isNotEmpty) ...[
+              ListTile(
+                title: Text(t.loanRemaining),
+                trailing: Text(
+                  money(
+                    loans.fold(
+                      0,
+                      (sum, s) =>
+                          sum + s.pending(today).length * (s.rule.amount ?? 0),
+                    ),
+                  ),
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              for (final s in loans) _loan(data, s, today, money),
+            ] else ...[
+              if (bills.isNotEmpty && waiting.isEmpty)
+                EmptyState(t.upcomingEmpty),
+              for (final (i, month) in months.entries.indexed)
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ExpansionTile(
+                    key: PageStorageKey('month-${month.key}'),
+                    initiallyExpanded: i == 0,
+                    shape: const Border(),
+                    title: Text(
+                      DateFormat.yMMMM(context.localeName)
+                          .format(DateTime.parse('${month.key}-01')),
+                    ),
+                    subtitle: Text(
+                      t.monthSummary(
+                        month.value.length,
+                        money(total(month.value)),
                       ),
-                      title: Text(_day(context, o.date)),
-                      subtitle: Text(
-                        o.date.compareTo(today) < 0
-                            ? t.stateOverdue
-                            : o.date.compareTo(today) > 0
-                            ? t.stateUpcoming
-                            : t.dueSoon,
+                    ),
+                    children: [
+                      for (final (s, o) in month.value)
+                        _occurrence(data, s, o, today, money),
+                    ],
+                  ),
+                ),
+              if (paid.isNotEmpty) ...[
+                _heading(t.paidHistory),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final (s, tx) in paid.take(5))
+                        ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.check_circle_outline),
+                          title: Text(s.rule.name),
+                          subtitle: Text(t.paidOn(_day(context, tx.date))),
+                          trailing: Text(money(tx.amount)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+            for (final s in data.recurring)
+              if (s.rule.kind != TxKind.expense)
+                for (final o in s.pending(today))
+                  Card(child: _occurrence(data, s, o, today, money)),
+            if (data.recurring.isNotEmpty) ...[
+              _heading(t.allBills),
+              Card(
+                child: Column(
+                  children: [
+                    for (final s in data.recurring)
+                      ListTile(
+                        title: Text(s.rule.name),
+                        subtitle: Text(
+                          [
+                            _frequency(context, s.rule.frequency),
+                            s.rule.amount == null
+                                ? t.amountVaries
+                                : money(s.rule.amount!),
+                            if (!s.rule.isActive) t.ruleOff,
+                          ].join(' · '),
+                        ),
+                        trailing: const Icon(Icons.more_horiz),
+                        onTap: () => _ruleActions(context, ref, data, s),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _occurrenceActions(context, ref, s, o),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              icon: const Icon(Icons.add),
+              label: Text(t.addRule),
+              onPressed: () => _sheet(context, _RuleForm(data)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _heading(String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+
+  Widget _occurrence(
+    Snapshot data,
+    RecurringStatus s,
+    Occurrence o,
+    String today,
+    String Function(int) money,
+  ) {
+    final t = context.t;
+    final due = DateTime.parse(o.date);
+    // UTC agar selisih hari tidak terpengaruh perubahan jam.
+    final days = DateTime.utc(
+      due.year,
+      due.month,
+      due.day,
+    ).difference(DateTime.parse('${today}T00:00:00Z')).inDays;
+    final color = days < 0
+        ? Theme.of(context).colorScheme.error
+        : days <= 3
+        ? Colors.orange.shade800
+        : null;
+    return ListTile(
+      leading: CircleAvatar(
+        child: Text(
+          '${due.day}/${due.month}',
+          style: const TextStyle(fontSize: 12),
+        ),
+      ),
+      title: Text(s.rule.name),
+      subtitle: Text(
+        days < 0
+            ? t.daysLate(-days)
+            : days == 0
+            ? t.periodToday
+            : t.daysLeft(days),
+        style: TextStyle(color: color),
+      ),
+      trailing: Text(
+        s.rule.amount == null ? t.amountVaries : money(s.rule.amount!),
+      ),
+      onTap: () => _occurrenceActions(context, ref, data, s, o),
+    );
+  }
+
+  Widget _loan(
+    Snapshot data,
+    RecurringStatus s,
+    String today,
+    String Function(int) money,
+  ) {
+    final t = context.t;
+    final dates = s.allDates;
+    final open = s.pending(today);
+    final amount = s.rule.amount;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.rule.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (amount != null)
+                    Text(t.loanLeft(money(open.length * amount))),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: s.paidCount / dates.length),
+                  const SizedBox(height: 8),
+                  Text(
+                    t.loanProgress(
+                      s.paidCount,
+                      dates.length,
+                      _day(context, dates.last),
+                    ),
+                  ),
+                  if (open.isNotEmpty)
+                    Text(
+                      t.nextDue(
+                        _day(context, open.first.date),
+                        amount == null ? t.amountVaries : money(amount),
+                      ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            if (open.isNotEmpty)
+              ExpansionTile(
+                key: PageStorageKey('loan-${s.rule.id}'),
+                shape: const Border(),
+                title: Text(t.byMonth),
+                children: [
+                  for (final o in open) _occurrence(data, s, o, today, money),
+                ],
+              ),
           ],
-          FilledButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(t.addRule),
-            onPressed: () => _sheet(context, _RuleForm(data)),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -182,6 +419,8 @@ class RecurringScreen extends ConsumerWidget {
         rule.isActive ? t.deactivate : t.activate,
         'toggle',
       ),
+      if (!status.records.any((r) => r.transaction != null))
+        _option(Icons.delete_outline, t.deleteRule, 'delete'),
       const Divider(),
       ListTile(title: Text(t.paymentHistory)),
       for (final r in status.records)
@@ -198,6 +437,14 @@ class RecurringScreen extends ConsumerWidget {
     if (action == null || !context.mounted) return;
     if (action == 'edit') {
       await _sheet(context, _RuleForm(data, status: status));
+    } else if (action == 'delete') {
+      final messenger = ScaffoldMessenger.of(context);
+      if (!await confirm(context, '${t.deleteRule}?')) return;
+      try {
+        await ref.read(repositoryProvider).deleteRule(rule.id);
+      } on LedgerError catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } else {
       await ref.read(repositoryProvider).setRuleActive(rule.id, !rule.isActive);
     }
@@ -206,6 +453,7 @@ class RecurringScreen extends ConsumerWidget {
   Future<void> _occurrenceActions(
     BuildContext context,
     WidgetRef ref,
+    Snapshot data,
     RecurringStatus status,
     Occurrence occurrence,
   ) async {
@@ -217,7 +465,12 @@ class RecurringScreen extends ConsumerWidget {
         title: Text(status.rule.name),
         subtitle: Text(_day(context, occurrence.date)),
       ),
-      _option(Icons.check, t.confirmOccurrence, 'confirm'),
+      _option(
+        Icons.check,
+        status.rule.kind == TxKind.expense ? t.payBill : t.confirmOccurrence,
+        'confirm',
+      ),
+      _option(Icons.edit_outlined, t.editRule, 'edit'),
       _option(Icons.event, t.postpone, 'postpone'),
       _option(Icons.skip_next_outlined, t.skipOccurrence, 'skip'),
     ]);
@@ -225,7 +478,9 @@ class RecurringScreen extends ConsumerWidget {
     try {
       switch (action) {
         case 'confirm':
-          await _sheet(context, _ConfirmForm(status.rule, occurrence));
+          await _sheet(context, _ConfirmForm(data, status.rule, occurrence));
+        case 'edit':
+          await _sheet(context, _RuleForm(data, status: status));
         case 'postpone':
           final now = ref.read(clockProvider)();
           final picked = await showDatePicker(
@@ -258,6 +513,7 @@ String _frequency(BuildContext context, Frequency f) => switch (f) {
   Frequency.monthly => context.t.freqMonthly,
   Frequency.yearly => context.t.freqYearly,
   Frequency.custom => context.t.freqCustom,
+  Frequency.once => context.t.freqOnce,
 };
 
 Widget _picker(
@@ -305,12 +561,21 @@ class _RuleFormState extends ConsumerState<_RuleForm> {
   late var _kind = _rule?.kind ?? TxKind.expense;
   late var _frequencyValue = _rule?.frequency ?? Frequency.monthly;
   late var _override = _rule?.allowOverride ?? true;
+  late var _limited = _rule?.endDate != null;
+  late final _count = TextEditingController(
+    text: _rule?.endDate == null ? '6' : '${widget.status!.allDates.length}',
+  );
   late String? _account = _rule?.accountId;
   late String? _other = _rule?.otherId;
 
   /// Saat mengubah aturan, mulai dari jadwal terlama yang masih menunggu.
   late DateTime _first = () {
     final now = ref.read(clockProvider)();
+    // Aturan berbatas dan sekali bayar tetap dihitung dari jadwal awalnya.
+    if (_rule != null &&
+        (_rule.endDate != null || _rule.frequency == Frequency.once)) {
+      return DateTime.parse(_rule.startDate);
+    }
     final pending = widget.status?.pending(isoDate(now));
     if (pending != null && pending.isNotEmpty) {
       return DateTime.parse(pending.first.dueDate);
@@ -327,12 +592,16 @@ class _RuleFormState extends ConsumerState<_RuleForm> {
     _name.dispose();
     _amount.dispose();
     _days.dispose();
+    _count.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     setState(() => _saving = true);
+    final interval = _frequencyValue == Frequency.custom
+        ? int.parse(_days.text)
+        : 1;
     try {
       await ref
           .read(repositoryProvider)
@@ -348,9 +617,15 @@ class _RuleFormState extends ConsumerState<_RuleForm> {
                 ? null
                 : parseAmount(_amount.text),
             allowOverride: _override,
-            interval: _frequencyValue == Frequency.custom
-                ? int.parse(_days.text)
-                : 1,
+            interval: interval,
+            endDate: _limited && _frequencyValue != Frequency.once
+                ? scheduleDate(
+                    isoDate(_first),
+                    _frequencyValue,
+                    interval,
+                    int.parse(_count.text) - 1,
+                  )
+                : null,
           );
       if (mounted) Navigator.pop(context);
     } on LedgerError catch (e) {
@@ -462,6 +737,25 @@ class _RuleFormState extends ConsumerState<_RuleForm> {
               },
             ),
           ],
+          if (_frequencyValue != Frequency.once)
+            SwitchListTile(
+              key: const Key('rule-limit'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.hasLimit),
+              value: _limited,
+              onChanged: (v) => setState(() => _limited = v),
+            ),
+          if (_limited && _frequencyValue != Frequency.once)
+            TextFormField(
+              key: const Key('rule-count'),
+              controller: _count,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: t.limitCount),
+              validator: (v) {
+                final n = int.tryParse(v ?? '');
+                return n == null || n < 1 || n > 360 ? t.badCount : null;
+              },
+            ),
           gap,
           OutlinedButton.icon(
             icon: const Icon(Icons.event),
@@ -489,7 +783,8 @@ class _RuleFormState extends ConsumerState<_RuleForm> {
 }
 
 class _ConfirmForm extends ConsumerStatefulWidget {
-  const _ConfirmForm(this.rule, this.occurrence);
+  const _ConfirmForm(this.data, this.rule, this.occurrence);
+  final Snapshot data;
   final RecurringRuleRow rule;
   final Occurrence occurrence;
 
@@ -503,6 +798,7 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
     text: '${widget.rule.amount ?? ''}',
   );
   late DateTime _date = ref.read(clockProvider)();
+  late String? _account = widget.rule.accountId;
   var _message = '';
   var _saving = false;
 
@@ -523,6 +819,7 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
             widget.occurrence.dueDate,
             date: isoDate(_date),
             amount: parseAmount(_amount.text),
+            accountId: _account,
           );
       if (mounted) Navigator.pop(context);
     } on LedgerError catch (e) {
@@ -558,6 +855,17 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
                 (parseAmount(v ?? '') ?? 0) > 0 ? null : t.invalidAmount,
           ),
           const SizedBox(height: 12),
+          _picker(
+            context,
+            t.account,
+            {
+              for (final a in widget.data.accounts)
+                a.account.ledgerAccountId: a.account.name,
+            },
+            _account,
+            (v) => _account = v,
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_today_outlined),
             label: Text('${t.date}: ${_day(context, isoDate(_date))}'),
@@ -577,7 +885,11 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _save,
-              child: Text(t.confirmOccurrence),
+              child: Text(
+                widget.rule.kind == TxKind.expense
+                    ? t.payBill
+                    : t.confirmOccurrence,
+              ),
             ),
           ),
         ],

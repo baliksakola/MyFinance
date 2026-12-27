@@ -155,3 +155,7 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - Template hanya mengisi formulir; tidak memposting. Nama sama menimpa. Ikut backup.
 - Duplikat selalu draft bertanggal hari ini; hanya pemasukan, pengeluaran, transfer.
+
+## Tagihan
+
+Tagihan adalah aturan rutin berjenis pengeluaran; tidak ada tabel tagihan terpisah. Skema 8 menambah `recurring_rules.end_date` (kosong = tanpa batas) dan frekuensi `once` untuk sekali bayar. Membayar berarti mengonfirmasi satu jadwal: satu transaksi pengeluaran dari rekening yang dipilih. Pembatalan memakai pembalikan transaksi, lalu jadwalnya kembali belum lunas. Aturan hanya bisa dihapus jika belum pernah menjadi transaksi. Nominal berlaku untuk semua jadwal; nominal satu pembayaran bisa diganti saat membayar. Pengingat tagihan muncul sebelum dan pada hari jatuh tempo.

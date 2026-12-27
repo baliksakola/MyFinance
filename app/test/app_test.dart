@@ -77,6 +77,27 @@ Future<void> addExpense(WidgetTester tester) async {
   await tapText(tester, 'OK');
 }
 
+Future<void> addBills(FinTrackDatabase db) async {
+  final repo = LedgerRepository(db);
+  final bank = (await db.select(db.accounts).get()).single.ledgerAccountId;
+  final category = (await db.select(db.categories).get())
+      .firstWhere((c) => c.name == 'Makanan')
+      .ledgerAccountId;
+  Future<void> bill(String name, int amount, String start, [String? end]) =>
+      repo.saveRule(
+        name: name,
+        kind: TxKind.expense,
+        accountId: bank,
+        otherId: category,
+        frequency: Frequency.monthly,
+        startDate: start,
+        endDate: end,
+        amount: amount,
+      );
+  await bill('Cicilan HP', 500000, '2026-12-20', '2027-05-20');
+  await bill('Netflix', 65000, '2026-12-28');
+}
+
 Future<void> loadFonts() async {
   final font = FontLoader('PlusJakartaSans')
     ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'));
@@ -119,6 +140,34 @@ void main() {
     // Pemasukan dan pengeluaran bulan ini kembali nol.
     expect(within('incomeMonth', 'Rp0'), findsOneWidget);
     expect(within('expenseMonth', 'Rp0'), findsOneWidget);
+    await stop(tester, db);
+  });
+
+  testWidgets('tagihan: total bulan ini, bayar, dan per cicilan', (
+    tester,
+  ) async {
+    final db = await start(tester);
+    await addAccount(tester);
+    await addBills(db);
+    await tapText(tester, 'Lainnya');
+    await tapText(tester, 'Tagihan');
+    Finder due(String amount) =>
+        find.descendant(of: find.byType(Card), matching: find.text(amount));
+    expect(due('Rp565.000'), findsWidgets);
+    expect(find.text('Terlambat 6 hari'), findsOneWidget);
+
+    await tester.tap(find.text('Netflix').first);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Bayar');
+    await tapText(tester, 'Bayar');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('bills-due'))).data,
+      'Rp500.000',
+    );
+
+    await tapText(tester, 'Per cicilan');
+    expect(find.text('Rp3.000.000'), findsOneWidget);
+    expect(find.text('Sisa Rp3.000.000'), findsOneWidget);
     await stop(tester, db);
   });
 
@@ -219,6 +268,13 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('shots/activity-${mode.name}.png'),
+      );
+      await addBills(db);
+      await tapText(tester, 'Lainnya');
+      await tapText(tester, 'Tagihan');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('shots/bills-${mode.name}.png'),
       );
       await stop(tester, db);
     }, tags: 'shots');

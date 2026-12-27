@@ -52,7 +52,7 @@
   "budget": "Anggaran",
   "debt": "Utang & Piutang",
   "goals": "Target Tabungan",
-  "bills": "Tagihan Rutin",
+  "bills": "Tagihan",
   "reports": "Laporan",
   "security": "Keamanan",
   "backup": "Backup & Restore",
@@ -347,7 +347,7 @@
       }
     }
   },
-  "addRule": "Tambah transaksi rutin",
+  "addRule": "Tambah tagihan / transaksi rutin",
   "noRules": "Belum ada tagihan atau transaksi rutin.",
   "ruleName": "Nama (mis. Listrik, Netflix)",
   "ruleAmount": "Nominal (kosongkan jika berubah-ubah)",
@@ -496,5 +496,93 @@
   "duplicated": "Draft baru dibuat dengan tanggal hari ini",
   "saveFavorite": "Simpan sebagai template",
   "templateName": "Nama template",
-  "deleteTemplate": "Hapus template ini?"
+  "deleteTemplate": "Hapus template ini?",
+  "freqOnce": "Sekali bayar",
+  "billsDueMonth": "Harus dibayar bulan ini",
+  "billsSummary": "{count} tagihan · {open} jadwal belum lunas",
+  "@billsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "billsVaries": "Belum termasuk {count} tagihan dengan nominal berubah-ubah",
+  "@billsVaries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "byMonth": "Per bulan",
+  "byLoan": "Per cicilan",
+  "monthSummary": "{count} tagihan · {amount}",
+  "@monthSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLate": "Terlambat {days} hari",
+  "@daysLate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLeft": "{days} hari lagi",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "loanRemaining": "Total sisa cicilan",
+  "loanLeft": "Sisa {amount}",
+  "@loanLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loanProgress": "{paid} dari {total} dibayar · selesai {date}",
+  "@loanProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidHistory": "Riwayat tagihan lunas",
+  "paidOn": "Dibayar {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allBills": "Daftar tagihan & transaksi rutin",
+  "payBill": "Bayar",
+  "hasLimit": "Tentukan batas akhir",
+  "limitCount": "Jumlah pembayaran (mis. 6 atau 12)",
+  "deleteRule": "Hapus tagihan",
+  "upcomingEmpty": "Tidak ada tagihan yang menunggu."
 }
