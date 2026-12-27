@@ -491,5 +491,10 @@
   "editAccount": "Edit account",
   "makeDefault": "Make default account",
   "defaultLabel": "Default",
-  "archiveAccountConfirm": "The account will be hidden. Its history is kept. Continue?"
+  "archiveAccountConfirm": "The account will be hidden. Its history is kept. Continue?",
+  "duplicate": "Duplicate as draft",
+  "duplicated": "New draft created with today's date",
+  "saveFavorite": "Save as template",
+  "templateName": "Template name",
+  "deleteTemplate": "Delete this template?"
 }

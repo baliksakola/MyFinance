@@ -150,3 +150,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Nama unik karena import mencocokkan lewat nama.
 - Arsip hanya jika saldo nol, tanpa draft, dan tanpa jadwal rutin aktif. Rekening arsip yang bersaldo lagi (misalnya karena pembalikan) tetap ditampilkan.
 - Rekening default disimpan di perangkat, tidak ikut backup.
+
+## Template favorit dan duplikasi (skema 7)
+
+- Template hanya mengisi formulir; tidak memposting. Nama sama menimpa. Ikut backup.
+- Duplikat selalu draft bertanggal hari ini; hanya pemasukan, pengeluaran, transfer.

@@ -47,9 +47,8 @@ extension LedgerTemplates on LedgerRepository {
         );
   });
 
-  Future<void> deleteTemplate(String id) => (db.delete(
-    db.transactionTemplates,
-  )..where((t) => t.id.equals(id))).go();
+  Future<void> deleteTemplate(String id) =>
+      (db.delete(db.transactionTemplates)..where((t) => t.id.equals(id))).go();
 
   /// Draft baru dengan isi yang sama, bertanggal [date].
   Future<String> duplicateAsDraft(String id, {required String date}) =>

@@ -491,5 +491,10 @@
   "editAccount": "Ubah rekening",
   "makeDefault": "Jadikan rekening default",
   "defaultLabel": "Default",
-  "archiveAccountConfirm": "Rekening akan disembunyikan. Riwayatnya tetap tersimpan. Lanjutkan?"
+  "archiveAccountConfirm": "Rekening akan disembunyikan. Riwayatnya tetap tersimpan. Lanjutkan?",
+  "duplicate": "Duplikat sebagai draft",
+  "duplicated": "Draft baru dibuat dengan tanggal hari ini",
+  "saveFavorite": "Simpan sebagai template",
+  "templateName": "Nama template",
+  "deleteTemplate": "Hapus template ini?"
 }

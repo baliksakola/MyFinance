@@ -52,7 +52,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     final picked = await showDialog<String>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(context.t.saveTemplate),
+        title: Text(context.t.saveFavorite),
         content: TextFormField(
           key: const Key('template-name'),
           initialValue: name,
@@ -161,8 +161,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           _account = preferred;
         }
 
-        final templates =
-            ref.watch(_templatesProvider).valueOrNull ?? const [];
+        final templates = ref.watch(_templatesProvider).valueOrNull ?? const [];
 
         Widget picker(
           String label,
@@ -299,7 +298,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               ),
               TextButton.icon(
                 icon: const Icon(Icons.star_outline),
-                label: Text(t.saveTemplate),
+                label: Text(t.saveFavorite),
                 onPressed: _saveTemplate,
               ),
             ],

@@ -178,14 +178,12 @@ class TransactionTile extends ConsumerWidget {
     try {
       await switch (action) {
         'post' => repo.post(tx.id),
-        'duplicate' => repo
-            .duplicateAsDraft(
-              tx.id,
-              date: isoDate(ref.read(clockProvider)()),
-            )
-            .then(
-              (_) => messenger.showSnackBar(SnackBar(content: Text(copied))),
-            ),
+        'duplicate' =>
+          repo
+              .duplicateAsDraft(tx.id, date: isoDate(ref.read(clockProvider)()))
+              .then(
+                (_) => messenger.showSnackBar(SnackBar(content: Text(copied))),
+              ),
         'discard' => repo.cancelDraft(tx.id),
         _ => repo.reverse(tx.id),
       };

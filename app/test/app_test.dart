@@ -5,6 +5,7 @@ import 'package:fintrack/format.dart';
 import 'package:fintrack/providers.dart';
 import 'package:fintrack/security/vault.dart';
 import 'package:fintrack_data/fintrack_data.dart';
+import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,6 +142,33 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Tambah');
     expect(find.text('Dompet'), findsOneWidget);
+    await stop(tester, db);
+  });
+
+  testWidgets('template mengisi formulir dan transaksi bisa diduplikasi', (
+    tester,
+  ) async {
+    final db = await start(tester);
+    await addAccount(tester);
+    await addExpense(tester);
+    await tapText(tester, 'Tambah');
+    await tester.enterText(find.byKey(const Key('amount')), '7000');
+    await choose(tester, const Key('account'), 'BCA');
+    await choose(tester, const Key('other-expense'), 'Makanan');
+    await tapText(tester, 'Simpan sebagai template');
+    await tester.enterText(find.byKey(const Key('template-name')), 'Kopi');
+    await tapText(tester, 'Simpan');
+    await tester.enterText(find.byKey(const Key('amount')), '');
+    await tapText(tester, 'Kopi');
+    await tapText(tester, 'Posting');
+    await tapText(tester, 'OK');
+
+    await tapText(tester, 'Aktivitas');
+    await tapText(tester, 'Makanan');
+    await tapText(tester, 'Duplikat sebagai draft');
+    final rows = await db.select(db.transactions).get();
+    expect(rows.where((t) => t.amount == 7000), isNotEmpty);
+    expect(rows.where((t) => t.status == TxStatus.draft), hasLength(1));
     await stop(tester, db);
   });
 

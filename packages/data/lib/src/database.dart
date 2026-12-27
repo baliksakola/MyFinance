@@ -217,8 +217,7 @@ class TransactionTemplates extends Table {
       text().nullable().references(LedgerAccounts, #id)();
 
   /// Kategori, atau rekening tujuan untuk transfer.
-  TextColumn get otherId =>
-      text().nullable().references(LedgerAccounts, #id)();
+  TextColumn get otherId => text().nullable().references(LedgerAccounts, #id)();
   TextColumn get description => text().withDefault(const Constant(''))();
 
   @override
