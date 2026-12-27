@@ -143,7 +143,7 @@ extension LedgerBudgets on LedgerRepository {
           if (row.readTable(db.journalLines) case final line
               when (budget.categoryId == null
                   ? accounts[line.ledgerAccountId]!.type == LedgerType.expense
-                  : (families[budget.categoryId] ?? {budget.categoryId})
+                  : (families[budget.categoryId] ?? {budget.categoryId!})
                         .contains(line.ledgerAccountId)))
             Line(line.ledgerAccountId, line.side, line.amount),
       ]);
