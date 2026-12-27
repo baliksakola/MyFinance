@@ -15,6 +15,15 @@ class AccountFlow {
   final int closing;
 }
 
+class MonthFlow {
+  const MonthFlow(this.month, this.moneyIn, this.moneyOut);
+
+  /// YYYY-MM.
+  final String month;
+  final int moneyIn;
+  final int moneyOut;
+}
+
 class Report {
   const Report({
     required this.income,
@@ -53,6 +62,23 @@ class Report {
 }
 
 extension LedgerReports on LedgerRepository {
+  /// Arus kas [count] bulan sampai [month] (YYYY-MM), urut waktu.
+  Future<List<MonthFlow>> monthlyCashFlow(String month, int count) =>
+      db.transaction(() async {
+        final base = DateTime.parse('$month-01T00:00:00Z');
+        final result = <MonthFlow>[];
+        for (var i = count - 1; i >= 0; i--) {
+          final first = DateTime.utc(base.year, base.month - i);
+          final last = DateTime.utc(first.year, first.month + 1, 0);
+          String iso(DateTime d) => d.toIso8601String().substring(0, 10);
+          final r = await report(iso(first), iso(last));
+          result.add(
+            MonthFlow(iso(first).substring(0, 7), r.cashIn, r.cashOut),
+          );
+        }
+        return result;
+      });
+
   /// Dihitung dari jurnal, sehingga sama dengan angka di beranda.
   /// Filter rekening, kategori, dan jenis berlaku untuk pemasukan, pengeluaran,
   /// dan arus kas; posisi saldo selalu mencakup semuanya.
@@ -106,7 +132,10 @@ extension LedgerReports on LedgerRepository {
       if (type == LedgerType.income || type == LedgerType.expense) {
         (category[line.ledgerAccountId] ??= []).add(value);
       }
-      if (mine && (accountId == null || line.ledgerAccountId == accountId)) {
+      // Saldo awal bukan uang yang masuk.
+      if (tx.kind != TxKind.openingBalance &&
+          mine &&
+          (accountId == null || line.ledgerAccountId == accountId)) {
         final change = line.side == Side.debit ? line.amount : -line.amount;
         cash[tx.id] = (cash[tx.id] ?? 0) + change;
       }

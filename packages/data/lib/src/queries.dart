@@ -6,6 +6,7 @@ import 'categories.dart';
 import 'database.dart';
 import 'debts.dart';
 import 'recurring.dart';
+import 'reports.dart';
 import 'repository.dart';
 
 class AccountBalance {
@@ -33,6 +34,8 @@ class Snapshot {
     required this.debts,
     required this.recurring,
     required this.families,
+    required this.cashFlow,
+    required this.netWorth,
   });
 
   final List<DebtStatus> debts;
@@ -40,6 +43,10 @@ class Snapshot {
 
   /// Akun ledger kategori beserta subkategorinya.
   final Map<String, Set<String>> families;
+
+  /// Enam bulan terakhir, bulan berjalan di akhir.
+  final List<MonthFlow> cashFlow;
+  final int netWorth;
 
   final List<BudgetStatus> budgets;
 
@@ -160,6 +167,8 @@ extension LedgerQueries on LedgerRepository {
       debts: await debtStatuses(),
       recurring: await recurringStatuses(),
       families: await categoryFamilies(),
+      cashFlow: await monthlyCashFlow(month, 6),
+      netWorth: await netWorth(),
     );
   });
 }
