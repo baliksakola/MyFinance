@@ -3,8 +3,11 @@ import 'package:fintrack/search/filter.dart';
 import 'package:fintrack_data/fintrack_data.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   test('tag: dirapikan, dicari, ikut koreksi, duplikat, dan backup', () async {
     final db = FinTrackDatabase(NativeDatabase.memory());
     addTearDown(db.close);
