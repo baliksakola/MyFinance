@@ -128,3 +128,9 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - ZIP berisi `transaksi.csv` dan satu JSON per tabel. Tidak dienkripsi, bukan untuk restore.
 - Lampiran belum ada, sehingga belum disertakan.
+
+## Insight keuangan
+
+- Tanggal 1 sampai hari ini dibandingkan dengan rentang yang sama bulan lalu (akhir bulan: bulan lalu penuh).
+- Kategori ditandai jika naik minimal 20% (disetujui pengguna). Penanda bisa dimatikan.
+- Data belum cukup jika periode pembanding tidak punya pengeluaran. Belum ada prediksi, simulasi, atau skor kesehatan.

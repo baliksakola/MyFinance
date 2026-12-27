@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'budget.dart';
 import 'debt.dart';
+import 'insights.dart';
 import 'recurring.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -160,6 +161,8 @@ class HomeScreen extends ConsumerWidget {
               children: [Text(money(data.netWorth), style: text.titleLarge)],
             ),
           ];
+        case DashboardWidget.insights:
+          return [InsightCard(hidden: hidden)];
         case DashboardWidget.recent:
           return [
             Text(t.recent, style: text.titleMedium),

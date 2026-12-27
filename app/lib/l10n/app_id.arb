@@ -458,5 +458,26 @@
   "readyBody": "Aktifkan backup di Lainnya → Backup agar data tidak hilang jika ponsel rusak.",
   "openApp": "Buka FinTrack",
   "completeArchive": "Arsip lengkap (ZIP)",
-  "completeArchiveHint": "Semua data dalam CSV dan JSON. Bukan pengganti backup."
+  "completeArchiveHint": "Semua data dalam CSV dan JSON. Bukan pengganti backup.",
+  "insights": "Insight keuangan",
+  "insightNoData": "Data belum cukup: belum ada pengeluaran pada periode pembanding.",
+  "insightNoIncrease": "Tidak ada kategori yang naik {percent}% atau lebih.",
+  "@insightNoIncrease": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "spendingComparison": "Total pengeluaran",
+  "showIncreases": "Tandai kategori yang naik",
+  "risingCategories": "Kategori yang naik",
+  "insightBasis": "Dasar: pengeluaran terposting tiap kategori pada kedua periode di atas. Ditandai jika naik minimal {percent}%. Kategori yang belum ada pengeluarannya pada periode pembanding tidak ditandai.",
+  "@insightBasis": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -458,5 +458,26 @@
   "readyBody": "Turn on backup in More → Backup so data is not lost if the phone breaks.",
   "openApp": "Open FinTrack",
   "completeArchive": "Complete archive (ZIP)",
-  "completeArchiveHint": "All data as CSV and JSON. Not a replacement for backup."
+  "completeArchiveHint": "All data as CSV and JSON. Not a replacement for backup.",
+  "insights": "Financial insights",
+  "insightNoData": "Not enough data: no spending in the comparison period.",
+  "insightNoIncrease": "No category rose by {percent}% or more.",
+  "@insightNoIncrease": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "spendingComparison": "Total spending",
+  "showIncreases": "Flag rising categories",
+  "risingCategories": "Rising categories",
+  "insightBasis": "Basis: posted spending per category in the two periods above. Flagged when up at least {percent}%. Categories with no spending in the comparison period are not flagged.",
+  "@insightBasis": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

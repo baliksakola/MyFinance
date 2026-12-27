@@ -13,6 +13,7 @@ enum DashboardWidget {
   debts,
   accounts,
   netWorth,
+  insights,
   recent,
 }
 

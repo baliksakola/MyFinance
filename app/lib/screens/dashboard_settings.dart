@@ -15,6 +15,7 @@ String dashboardLabel(BuildContext context, DashboardWidget w) {
     DashboardWidget.debts => t.debt,
     DashboardWidget.accounts => t.myAccounts,
     DashboardWidget.netWorth => t.netWorthTitle,
+    DashboardWidget.insights => t.insights,
     DashboardWidget.recent => t.recent,
   };
 }

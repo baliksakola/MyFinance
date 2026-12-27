@@ -73,6 +73,12 @@ class MoreScreen extends ConsumerWidget {
           onTap: () => context.go('/reports'),
         ),
         ListTile(
+          leading: const Icon(Icons.lightbulb_outline),
+          title: Text(t.insights),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go('/insights'),
+        ),
+        ListTile(
           leading: const Icon(Icons.category_outlined),
           title: Text(t.manageCategories),
           trailing: const Icon(Icons.chevron_right),

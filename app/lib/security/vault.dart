@@ -66,6 +66,7 @@ class Vault {
     'notified',
     'dashboard',
     'onboarded',
+    'insights',
   ];
 
   List<int> _random(int length) {
