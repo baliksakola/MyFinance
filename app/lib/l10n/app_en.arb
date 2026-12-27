@@ -427,5 +427,12 @@
   "exportExcel": "Excel report (.xlsx)",
   "exportPdf": "PDF report",
   "exportCsv": "Transactions CSV",
-  "exportWarning": "The exported file is not encrypted. Anyone who opens it can read your financial data. Continue?"
+  "exportWarning": "The exported file is not encrypted. Anyone who opens it can read your financial data. Continue?",
+  "manageCategories": "Manage categories",
+  "addCategory": "Add category",
+  "renameItem": "Rename",
+  "archive": "Archive",
+  "restoreItem": "Restore",
+  "archived": "Archived",
+  "archiveCategoryConfirm": "Archive this category? Its history stays, but it no longer appears when adding transactions."
 }

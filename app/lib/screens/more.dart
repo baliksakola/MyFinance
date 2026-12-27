@@ -67,6 +67,12 @@ class MoreScreen extends StatelessWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.go('/reports'),
         ),
+        ListTile(
+          leading: const Icon(Icons.category_outlined),
+          title: Text(t.manageCategories),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.go('/categories'),
+        ),
         for (final (icon, label) in [(Icons.savings_outlined, t.goals)])
           ListTile(
             enabled: false,

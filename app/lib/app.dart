@@ -14,6 +14,7 @@ import 'screens/budget.dart';
 import 'screens/debt.dart';
 import 'screens/home.dart';
 import 'screens/import.dart';
+import 'screens/categories.dart';
 import 'screens/more.dart';
 import 'screens/notifications.dart';
 import 'screens/recurring.dart';
@@ -54,6 +55,7 @@ class _FinTrackAppState extends State<FinTrackApp> {
             ('/debt', DebtScreen()),
             ('/bills', RecurringScreen()),
             ('/reports', ReportScreen()),
+            ('/categories', CategoryScreen()),
             ('/notifications', NotificationScreen()),
           ])
             GoRoute(

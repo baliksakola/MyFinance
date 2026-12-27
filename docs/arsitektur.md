@@ -105,3 +105,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Ekspor: XLSX (ringkasan dan transaksi), PDF (ringkasan), CSV transaksi; tidak dienkripsi dan diberi peringatan.
 - Belum ada: arsip ZIP lengkap, filter tersimpan, riwayat pencarian, FTS5.
 - Target tabungan ditunda atas keputusan pengguna.
+
+## Kategori
+
+- Bisa ditambah, diganti nama, diarsipkan, dan dipulihkan; tidak pernah dihapus.
+- Belum ada: subkategori (perlu keputusan apakah anggaran induk mencakup anaknya), ikon, warna, dan kembalikan ke bawaan.

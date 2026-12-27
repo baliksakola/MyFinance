@@ -6,6 +6,7 @@ export 'src/queries.dart';
 export 'src/backup.dart';
 export 'src/importing.dart';
 export 'src/budgets.dart';
+export 'src/categories.dart';
 export 'src/debts.dart';
 export 'src/recurring.dart';
 export 'src/reports.dart';
