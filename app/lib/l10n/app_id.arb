@@ -486,5 +486,10 @@
   "restoreDefaultsConfirm": "Kategori bawaan akan dimunculkan lagi dengan ikon dan warna awal. Kategori buatan Anda dan riwayat transaksi tidak berubah. Lanjutkan?",
   "saveFilter": "Simpan filter",
   "filterName": "Nama filter",
-  "clearHistory": "Hapus riwayat"
+  "clearHistory": "Hapus riwayat",
+  "accountHistory": "Riwayat",
+  "editAccount": "Ubah rekening",
+  "makeDefault": "Jadikan rekening default",
+  "defaultLabel": "Default",
+  "archiveAccountConfirm": "Rekening akan disembunyikan. Riwayatnya tetap tersimpan. Lanjutkan?"
 }

@@ -486,5 +486,10 @@
   "restoreDefaultsConfirm": "Default categories will reappear with their original icon and color. Your own categories and transaction history stay as they are. Continue?",
   "saveFilter": "Save filter",
   "filterName": "Filter name",
-  "clearHistory": "Clear history"
+  "clearHistory": "Clear history",
+  "accountHistory": "History",
+  "editAccount": "Edit account",
+  "makeDefault": "Make default account",
+  "defaultLabel": "Default",
+  "archiveAccountConfirm": "The account will be hidden. Its history is kept. Continue?"
 }

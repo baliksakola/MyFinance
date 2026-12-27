@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../default_account.dart';
 import '../format.dart';
 import '../providers.dart';
 import '../widgets.dart';
@@ -92,6 +93,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                     c.category.ledgerAccountId: c.category.name,
               };
 
+        final preferred = ref.watch(defaultAccountProvider).valueOrNull;
+        if (_account == null && accounts.containsKey(preferred)) {
+          _account = preferred;
+        }
+
         Widget picker(
           String label,
           Map<String, String> options,
@@ -146,12 +152,16 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                     (parseAmount(v ?? '') ?? 0) > 0 ? null : t.invalidAmount,
               ),
               const SizedBox(height: 12),
-              picker(
-                _kind == TxKind.transfer ? t.fromAccount : t.account,
-                accounts,
-                _account,
-                (v) => setState(() => _account = v),
-                key: const Key('account'),
+              // Dibangun ulang saat rekening default selesai dimuat.
+              KeyedSubtree(
+                key: ValueKey(preferred),
+                child: picker(
+                  _kind == TxKind.transfer ? t.fromAccount : t.account,
+                  accounts,
+                  _account,
+                  (v) => setState(() => _account = v),
+                  key: const Key('account'),
+                ),
               ),
               const SizedBox(height: 12),
               picker(

@@ -1,5 +1,6 @@
 library;
 
+export 'src/accounts.dart';
 export 'src/database.dart';
 export 'src/repository.dart';
 export 'src/queries.dart';

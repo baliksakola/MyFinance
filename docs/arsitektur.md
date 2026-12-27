@@ -144,3 +144,9 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - Disimpan di penyimpanan aman perangkat, tidak ikut backup atau arsip.
 - Riwayat menyimpan 5 kata kunci terakhir, dicatat saat tombol cari di keyboard ditekan.
+
+## Pengelolaan rekening
+
+- Nama unik karena import mencocokkan lewat nama.
+- Arsip hanya jika saldo nol, tanpa draft, dan tanpa jadwal rutin aktif. Rekening arsip yang bersaldo lagi (misalnya karena pembalikan) tetap ditampilkan.
+- Rekening default disimpan di perangkat, tidak ikut backup.

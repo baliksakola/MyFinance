@@ -121,6 +121,29 @@ void main() {
     await stop(tester, db);
   });
 
+  testWidgets('ubah rekening, jadikan default, dan lihat riwayat', (
+    tester,
+  ) async {
+    final db = await start(tester);
+    await addAccount(tester);
+    final name = (await db.select(db.accounts).get()).single.name;
+    await tapText(tester, name);
+    await tapText(tester, 'Ubah rekening');
+    await tester.enterText(find.byKey(const Key('accountName')), 'Dompet');
+    await tapText(tester, 'Simpan');
+    await tapText(tester, 'Dompet');
+    await tapText(tester, 'Jadikan rekening default');
+    expect(find.textContaining('Default'), findsOneWidget);
+    await tapText(tester, 'Dompet');
+    await tapText(tester, 'Riwayat');
+    expect(find.textContaining('Saldo awal'), findsWidgets);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Tambah');
+    expect(find.text('Dompet'), findsOneWidget);
+    await stop(tester, db);
+  });
+
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('tangkapan layar ${mode.name}', (tester) async {
       final db = await start(tester, mode: mode);

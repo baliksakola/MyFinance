@@ -124,10 +124,12 @@ extension LedgerQueries on LedgerRepository {
     final types = {for (final l in ledgers) l.id: l.type};
 
     final accounts = <AccountBalance>[];
-    for (final a in await (db.select(
-      db.accounts,
-    )..where((a) => a.isArchived.not())).get()) {
-      accounts.add(AccountBalance(a, await balance(a.ledgerAccountId)));
+    for (final a in await db.select(db.accounts).get()) {
+      final amount = await balance(a.ledgerAccountId);
+      // Rekening arsip yang bersaldo lagi ditampilkan agar uangnya terlihat.
+      if (!a.isArchived || amount != 0) {
+        accounts.add(AccountBalance(a, amount));
+      }
     }
 
     final categories = [
