@@ -434,5 +434,6 @@
   "archive": "Archive",
   "restoreItem": "Restore",
   "archived": "Archived",
-  "archiveCategoryConfirm": "Archive this category? Its history stays, but it no longer appears when adding transactions."
+  "archiveCategoryConfirm": "Archive this category? Its history stays, but it no longer appears when adding transactions.",
+  "addSubcategory": "Add subcategory"
 }

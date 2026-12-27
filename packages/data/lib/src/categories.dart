@@ -36,9 +36,46 @@ extension LedgerCategories on LedgerRepository {
     return clean;
   }
 
-  Future<void> addCategory(String name, LedgerType type) => db.transaction(
-    () async => createCategory(await _checkName(name, type), type),
-  );
+  /// [parentId] membuat subkategori. Hanya satu tingkat, dengan jenis yang
+  /// sama dengan induknya.
+  Future<void> addCategory(String name, LedgerType type, {String? parentId}) =>
+      db.transaction(() async {
+        final clean = await _checkName(name, type);
+        if (parentId != null) {
+          final parent = (await allCategories()).firstWhere(
+            (c) => c.category.id == parentId,
+          );
+          if (parent.type != type) {
+            throw const LedgerError('Jenis harus sama dengan induknya.');
+          }
+          if (parent.category.parentId != null || parent.category.isArchived) {
+            throw const LedgerError('Kategori ini tidak bisa jadi induk.');
+          }
+        }
+        await createCategory(clean, type);
+        if (parentId != null) {
+          final created = (await allCategories()).firstWhere(
+            (c) => c.type == type && c.category.name == clean,
+          );
+          await (db.update(db.categories)
+                ..where((c) => c.id.equals(created.category.id)))
+              .write(CategoriesCompanion(parentId: Value(parentId)));
+        }
+      });
+
+  /// Akun ledger tiap kategori beserta semua subkategorinya, termasuk yang
+  /// diarsipkan agar riwayatnya tetap terhitung.
+  Future<Map<String, Set<String>>> categoryFamilies() async {
+    final rows = await db.select(db.categories).get();
+    return {
+      for (final parent in rows)
+        parent.ledgerAccountId: {
+          parent.ledgerAccountId,
+          for (final child in rows)
+            if (child.parentId == parent.id) child.ledgerAccountId,
+        },
+    };
+  }
 
   /// Nama baru juga tampil pada riwayat.
   Future<void> renameCategory(String id, String name) =>
@@ -55,8 +92,27 @@ extension LedgerCategories on LedgerRepository {
             .write(LedgerAccountsCompanion(name: Value(clean)));
       });
 
+  /// Mengarsipkan induk ikut mengarsipkan subkategorinya. Subkategori hanya
+  /// bisa dipulihkan setelah induknya aktif.
   Future<void> setCategoryArchived(String id, bool archived) =>
-      (db.update(db.categories)..where((c) => c.id.equals(id))).write(
-        CategoriesCompanion(isArchived: Value(archived)),
-      );
+      db.transaction(() async {
+        if (!archived) {
+          final all = await allCategories();
+          final parentId = all
+              .firstWhere((c) => c.category.id == id)
+              .category
+              .parentId;
+          if (all.any(
+            (c) => c.category.id == parentId && c.category.isArchived,
+          )) {
+            throw const LedgerError('Pulihkan kategori induknya lebih dulu.');
+          }
+        }
+        await (db.update(db.categories)..where(
+              (c) => archived
+                  ? c.id.equals(id) | c.parentId.equals(id)
+                  : c.id.equals(id),
+            ))
+            .write(CategoriesCompanion(isArchived: Value(archived)));
+      });
 }

@@ -22,16 +22,20 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   void _reload() =>
       setState(() => _list = ref.read(repositoryProvider).allCategories());
 
-  Future<void> _edit([CategoryInfo? current]) async {
+  Future<void> _edit({CategoryInfo? current, CategoryInfo? parent}) async {
     await showDialog<void>(
       context: context,
       builder: (_) => _NameDialog(
-        title: current == null ? context.t.addCategory : context.t.renameItem,
+        title: current != null
+            ? context.t.renameItem
+            : parent != null
+            ? '${context.t.addSubcategory}: ${parent.category.name}'
+            : context.t.addCategory,
         initial: current?.category.name,
         onSave: (name) {
           final repo = ref.read(repositoryProvider);
           return current == null
-              ? repo.addCategory(name, _type)
+              ? repo.addCategory(name, _type, parentId: parent?.category.id)
               : repo.renameCategory(current.category.id, name);
         },
       ),
@@ -45,9 +49,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         !await confirm(context, context.t.archiveCategoryConfirm)) {
       return;
     }
-    await ref
-        .read(repositoryProvider)
-        .setCategoryArchived(c.category.id, !archived);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(repositoryProvider)
+          .setCategoryArchived(c.category.id, !archived);
+    } on LedgerError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
     if (mounted) _reload();
   }
 
@@ -63,19 +72,47 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           for (final c in snapshot.data ?? const <CategoryInfo>[])
             if (c.type == _type) c,
         ];
-        Widget tile(CategoryInfo c) => ListTile(
-          title: Text(c.category.name),
-          onTap: c.category.isArchived ? null : () => _edit(c),
-          trailing: IconButton(
-            tooltip: c.category.isArchived ? t.restoreItem : t.archive,
-            icon: Icon(
-              c.category.isArchived
-                  ? Icons.unarchive_outlined
-                  : Icons.archive_outlined,
+        Widget tile(CategoryInfo c) {
+          final active = !c.category.isArchived;
+          return ListTile(
+            contentPadding: EdgeInsets.only(
+              left: c.category.parentId == null ? 16 : 40,
+              right: 8,
             ),
-            onPressed: () => _archive(c),
-          ),
-        );
+            title: Text(c.category.name),
+            onTap: active ? () => _edit(current: c) : null,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (active && c.category.parentId == null)
+                  IconButton(
+                    tooltip: t.addSubcategory,
+                    icon: const Icon(Icons.subdirectory_arrow_right),
+                    onPressed: () => _edit(parent: c),
+                  ),
+                IconButton(
+                  tooltip: active ? t.archive : t.restoreItem,
+                  icon: Icon(
+                    active ? Icons.archive_outlined : Icons.unarchive_outlined,
+                  ),
+                  onPressed: () => _archive(c),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Subkategori tepat di bawah induknya.
+        final active = [
+          for (final c in items)
+            if (!c.category.isArchived && c.category.parentId == null) ...[
+              c,
+              for (final child in items)
+                if (!child.category.isArchived &&
+                    child.category.parentId == c.category.id)
+                  child,
+            ],
+        ];
 
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -101,10 +138,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             FilledButton.icon(
               icon: const Icon(Icons.add),
               label: Text(t.addCategory),
-              onPressed: _edit,
+              onPressed: () => _edit(),
             ),
-            for (final c in items)
-              if (!c.category.isArchived) tile(c),
+            for (final c in active) tile(c),
             if (items.any((c) => c.category.isArchived)) ...[
               const Divider(),
               ListTile(title: Text(t.archived)),

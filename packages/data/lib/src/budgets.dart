@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:uuid/uuid.dart';
 
+import 'categories.dart';
 import 'database.dart';
 import 'repository.dart';
 
@@ -120,6 +121,8 @@ extension LedgerBudgets on LedgerRepository {
     final accounts = {
       for (final a in await db.select(db.ledgerAccounts).get()) a.id: a,
     };
+    // Anggaran kategori induk mencakup subkategorinya.
+    final families = await categoryFamilies();
     final result = <BudgetStatus>[];
     for (final budget in budgets) {
       final rows =
@@ -140,7 +143,8 @@ extension LedgerBudgets on LedgerRepository {
           if (row.readTable(db.journalLines) case final line
               when (budget.categoryId == null
                   ? accounts[line.ledgerAccountId]!.type == LedgerType.expense
-                  : line.ledgerAccountId == budget.categoryId))
+                  : (families[budget.categoryId] ?? {budget.categoryId})
+                        .contains(line.ledgerAccountId)))
             Line(line.ledgerAccountId, line.side, line.amount),
       ]);
       result.add(

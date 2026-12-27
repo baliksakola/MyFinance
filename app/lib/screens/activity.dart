@@ -36,6 +36,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         data.names,
         _filter,
         ref.watch(clockProvider)(),
+        families: data.families,
       );
       return ListView.builder(
         padding: const EdgeInsets.all(16),

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
+import 'categories.dart';
 import 'database.dart';
 import 'repository.dart';
 
@@ -78,6 +79,10 @@ extension LedgerReports on LedgerRepository {
       ),
     ])..where(db.journalEntries.date.isSmallerOrEqualValue(end))).get();
 
+    // Filter kategori induk mencakup subkategorinya.
+    final family = categoryId == null
+        ? null
+        : (await categoryFamilies())[categoryId] ?? {categoryId};
     final all = <String, List<Line>>{};
     final category = <String, List<Line>>{};
     final moved = <String, List<Line>>{};
@@ -95,7 +100,7 @@ extension LedgerReports on LedgerRepository {
 
       final sides = {tx.debitLedgerAccountId, tx.creditLedgerAccountId};
       if (accountId != null && !sides.contains(accountId)) continue;
-      if (categoryId != null && !sides.contains(categoryId)) continue;
+      if (family != null && !sides.any(family.contains)) continue;
       if (kind != null && tx.kind != kind) continue;
       final type = ledgers[line.ledgerAccountId]!.type;
       if (type == LedgerType.income || type == LedgerType.expense) {

@@ -70,8 +70,11 @@ List<TransactionRow> filterTransactions(
   List<TransactionRow> transactions,
   Map<String, String> names,
   TxFilter filter,
-  DateTime today,
-) {
+  DateTime today, {
+  Map<String, Set<String>> families = const {},
+}) {
+  final category = filter.categoryId;
+  final family = category == null ? null : families[category] ?? {category};
   final (start, end) = periodDates(filter.period, today, filter.custom);
   final words = [
     for (final word in filter.query.toLowerCase().split(RegExp(r'\s+')))
@@ -88,9 +91,9 @@ List<TransactionRow> filterTransactions(
           (filter.accountId == null ||
               t.debitLedgerAccountId == filter.accountId ||
               t.creditLedgerAccountId == filter.accountId) &&
-          (filter.categoryId == null ||
-              t.debitLedgerAccountId == filter.categoryId ||
-              t.creditLedgerAccountId == filter.categoryId) &&
+          (family == null ||
+              family.contains(t.debitLedgerAccountId) ||
+              family.contains(t.creditLedgerAccountId)) &&
           words.every(
             [
               t.description,

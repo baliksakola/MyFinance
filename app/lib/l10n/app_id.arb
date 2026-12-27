@@ -434,5 +434,6 @@
   "archive": "Arsipkan",
   "restoreItem": "Pulihkan",
   "archived": "Diarsipkan",
-  "archiveCategoryConfirm": "Arsipkan kategori ini? Riwayatnya tetap ada, tetapi tidak muncul lagi saat mencatat transaksi."
+  "archiveCategoryConfirm": "Arsipkan kategori ini? Riwayatnya tetap ada, tetapi tidak muncul lagi saat mencatat transaksi.",
+  "addSubcategory": "Tambah subkategori"
 }

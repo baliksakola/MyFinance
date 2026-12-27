@@ -165,6 +165,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                       kind: _filter.kind,
                     ),
                     today,
+                    families: data.families,
                   ),
                   names: data.names,
                 ),

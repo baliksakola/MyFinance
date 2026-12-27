@@ -109,4 +109,6 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 ## Kategori
 
 - Bisa ditambah, diganti nama, diarsipkan, dan dipulihkan; tidak pernah dihapus.
-- Belum ada: subkategori (perlu keputusan apakah anggaran induk mencakup anaknya), ikon, warna, dan kembalikan ke bawaan.
+- Subkategori satu tingkat. Anggaran dan filter induk mencakup anaknya (keputusan pengguna); rincian laporan tetap per kategori.
+- Mengarsipkan induk ikut mengarsipkan anaknya.
+- Belum ada: ikon, warna, dan kembalikan ke bawaan.

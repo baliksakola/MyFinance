@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
 import 'budgets.dart';
+import 'categories.dart';
 import 'database.dart';
 import 'debts.dart';
 import 'recurring.dart';
@@ -31,10 +32,14 @@ class Snapshot {
     required this.budgets,
     required this.debts,
     required this.recurring,
+    required this.families,
   });
 
   final List<DebtStatus> debts;
   final List<RecurringStatus> recurring;
+
+  /// Akun ledger kategori beserta subkategorinya.
+  final Map<String, Set<String>> families;
 
   final List<BudgetStatus> budgets;
 
@@ -154,6 +159,7 @@ extension LedgerQueries on LedgerRepository {
       budgets: await budgetStatuses(),
       debts: await debtStatuses(),
       recurring: await recurringStatuses(),
+      families: await categoryFamilies(),
     );
   });
 }
