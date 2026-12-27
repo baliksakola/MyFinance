@@ -118,3 +118,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Widget bisa disembunyikan dan diurutkan; susunannya disimpan di perangkat (tidak ikut backup).
 - Arus kas tidak menghitung saldo awal dan transfer antar rekening sendiri.
 - Belum ada: insight keuangan, target tabungan, dan rekomendasi widget.
+
+## Panduan awal
+
+- Hanya untuk pengguna tanpa rekening. PIN dibuat oleh layar kunci lebih dulu.
+- Belum ada: template profil (isinya belum ditentukan PRD).

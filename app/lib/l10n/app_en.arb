@@ -441,5 +441,20 @@
   "incomeExpense": "Income and expense",
   "myAccounts": "My accounts",
   "netFlowMonth": "Net flow this month",
-  "noData": "No data yet. Tap to add."
+  "noData": "No data yet. Tap to add.",
+  "welcomeTitle": "Welcome to FinTrack",
+  "welcomeBody": "Track your money entirely on this phone, with no account and no internet. Currency: Indonesian Rupiah.",
+  "start": "Get started",
+  "haveBackup": "I have a backup file",
+  "haveBackupHint": "Skips this guide. Restore from More → Backup.",
+  "next": "Next",
+  "skip": "Skip",
+  "firstAccount": "First account",
+  "firstAccountHint": "Enter the balance you have now.",
+  "categoriesHint": "These categories are ready. You can change them later in More → Manage categories.",
+  "firstBudget": "This month's budget",
+  "firstBudgetHint": "A limit for total monthly spending. Optional.",
+  "readyTitle": "All set",
+  "readyBody": "Turn on backup in More → Backup so data is not lost if the phone breaks.",
+  "openApp": "Open FinTrack"
 }

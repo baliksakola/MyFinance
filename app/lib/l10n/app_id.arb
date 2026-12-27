@@ -441,5 +441,20 @@
   "incomeExpense": "Pemasukan dan pengeluaran",
   "myAccounts": "Rekening saya",
   "netFlowMonth": "Arus bersih bulan ini",
-  "noData": "Belum ada data. Ketuk untuk menambah."
+  "noData": "Belum ada data. Ketuk untuk menambah.",
+  "welcomeTitle": "Selamat datang di FinTrack",
+  "welcomeBody": "Catat keuangan Anda sepenuhnya di ponsel ini, tanpa akun dan tanpa internet. Mata uang: Rupiah.",
+  "start": "Mulai",
+  "haveBackup": "Saya punya file backup",
+  "haveBackupHint": "Panduan dilewati. Pulihkan lewat Lainnya → Backup.",
+  "next": "Lanjut",
+  "skip": "Lewati",
+  "firstAccount": "Rekening pertama",
+  "firstAccountHint": "Isi saldo yang ada sekarang.",
+  "categoriesHint": "Kategori ini sudah disiapkan. Anda bisa mengubahnya nanti di Lainnya → Kelola kategori.",
+  "firstBudget": "Anggaran bulan ini",
+  "firstBudgetHint": "Batas total pengeluaran sebulan. Boleh dilewati.",
+  "readyTitle": "Siap dipakai",
+  "readyBody": "Aktifkan backup di Lainnya → Backup agar data tidak hilang jika ponsel rusak.",
+  "openApp": "Buka FinTrack"
 }
