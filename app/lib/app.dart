@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'default_categories.dart';
 import 'format.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'providers.dart';
@@ -110,18 +111,10 @@ class _SeedState extends ConsumerState<_Seed> {
     if (_done) return;
     _done = true;
     final t = context.t;
+    final names = defaultCategories(t);
     ref
         .read(repositoryProvider)
-        .seedCategories(
-          income: [t.catSalary, t.catOtherIncome],
-          expense: [
-            t.catFood,
-            t.catTransport,
-            t.catShopping,
-            t.catBills,
-            t.catOtherExpense,
-          ],
-        );
+        .seedCategories(income: names.income, expense: names.expense);
   }
 
   @override

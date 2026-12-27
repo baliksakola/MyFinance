@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'category_style.dart';
 import 'format.dart';
 import 'providers.dart';
 
@@ -82,9 +83,21 @@ class TransactionTile extends ConsumerWidget {
         : statusLabel(context, tx.status);
     final inactive =
         tx.status != TxStatus.posted && tx.status != TxStatus.draft;
+    final categoryId = switch (tx.kind) {
+      TxKind.income => tx.creditLedgerAccountId,
+      TxKind.expense => tx.debitLedgerAccountId,
+      _ => null,
+    };
+    final category = data.categories
+        .where((c) => c.category.ledgerAccountId == categoryId)
+        .firstOrNull
+        ?.category;
     return Card(
       child: ListTile(
-        leading: Icon(icon),
+        leading: Icon(
+          categoryIcon(category, icon),
+          color: categoryColor(category),
+        ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           [

@@ -56,6 +56,10 @@ class Categories extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get parentId => text().nullable().references(Categories, #id)();
+
+  /// Kunci ikon dan indeks warna pilihan pengguna; null berarti bawaan.
+  TextColumn get icon => text().nullable()();
+  IntColumn get color => integer().nullable()();
   TextColumn get ledgerAccountId =>
       text().unique().references(LedgerAccounts, #id)();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
@@ -223,7 +227,7 @@ class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -266,6 +270,10 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       if (from < 5) {
         await m.createTable(recurringRules);
         await m.createTable(recurringOccurrences);
+      }
+      if (from < 6) {
+        await m.addColumn(categories, categories.icon);
+        await m.addColumn(categories, categories.color);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

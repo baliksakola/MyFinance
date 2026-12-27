@@ -63,6 +63,49 @@ extension LedgerCategories on LedgerRepository {
         }
       });
 
+  Future<void> setCategoryStyle(String id, {String? icon, int? color}) =>
+      (db.update(db.categories)..where((c) => c.id.equals(id))).write(
+        CategoriesCompanion(icon: Value(icon), color: Value(color)),
+      );
+
+  /// Memunculkan lagi kategori bawaan dan mengosongkan ikon serta warnanya.
+  /// Yang hilang dibuat ulang. Kategori lain, termasuk bawaan yang sudah
+  /// diganti namanya, tidak disentuh.
+  Future<void> restoreDefaultCategories({
+    required List<String> income,
+    required List<String> expense,
+  }) => db.transaction(() async {
+    final existing = await allCategories();
+    for (final (type, names) in [
+      (LedgerType.income, income),
+      (LedgerType.expense, expense),
+    ]) {
+      for (final name in names) {
+        final found = existing.where(
+          (c) =>
+              c.type == type &&
+              c.category.name.toLowerCase() == name.toLowerCase(),
+        );
+        if (found.isEmpty) {
+          await createCategory(name, type);
+          continue;
+        }
+        final category = found.first.category;
+        final parent = category.parentId;
+        if (parent != null &&
+            existing.any(
+              (c) => c.category.id == parent && c.category.isArchived,
+            )) {
+          await setCategoryArchived(parent, false);
+        }
+        if (category.isArchived) {
+          await setCategoryArchived(category.id, false);
+        }
+        await setCategoryStyle(category.id);
+      }
+    }
+  });
+
   /// Akun ledger tiap kategori beserta semua subkategorinya, termasuk yang
   /// diarsipkan agar riwayatnya tetap terhitung.
   Future<Map<String, Set<String>>> categoryFamilies() async {

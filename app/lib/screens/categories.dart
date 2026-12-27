@@ -3,6 +3,8 @@ import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../category_style.dart';
+import '../default_categories.dart';
 import '../format.dart';
 import '../providers.dart';
 import '../widgets.dart';
@@ -43,6 +45,36 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     if (mounted) _reload();
   }
 
+  Future<void> _style(CategoryInfo c) async {
+    final picked = await showDialog<(String?, int?)>(
+      context: context,
+      builder: (_) => _StyleDialog(c.category),
+    );
+    if (picked == null) return;
+    await ref
+        .read(repositoryProvider)
+        .setCategoryStyle(c.category.id, icon: picked.$1, color: picked.$2);
+    if (mounted) _reload();
+  }
+
+  Future<void> _restoreDefaults() async {
+    if (!await confirm(context, context.t.restoreDefaultsConfirm)) return;
+    if (!mounted) return;
+    final names = defaultCategories(context.t);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(repositoryProvider)
+          .restoreDefaultCategories(
+            income: names.income,
+            expense: names.expense,
+          );
+    } on LedgerError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+    if (mounted) _reload();
+  }
+
   Future<void> _archive(CategoryInfo c) async {
     final archived = c.category.isArchived;
     if (!archived &&
@@ -78,6 +110,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             contentPadding: EdgeInsets.only(
               left: c.category.parentId == null ? 16 : 40,
               right: 8,
+            ),
+            leading: IconButton(
+              tooltip: t.iconAndColor,
+              color: categoryColor(c.category),
+              icon: Icon(categoryIcon(c.category, Icons.label_outline)),
+              onPressed: active ? () => _style(c) : null,
             ),
             title: Text(c.category.name),
             onTap: active ? () => _edit(current: c) : null,
@@ -147,6 +185,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
               for (final c in items)
                 if (c.category.isArchived) tile(c),
             ],
+            const SizedBox(height: 12),
+            TextButton.icon(
+              icon: const Icon(Icons.restore),
+              label: Text(t.restoreDefaults),
+              onPressed: _restoreDefaults,
+            ),
           ],
         );
       },
@@ -206,4 +250,72 @@ class _NameDialogState extends State<_NameDialog> {
       FilledButton(onPressed: _save, child: Text(context.t.save)),
     ],
   );
+}
+
+/// Mengembalikan (kunci ikon, indeks warna); null berarti dibatalkan.
+class _StyleDialog extends StatefulWidget {
+  const _StyleDialog(this.category);
+  final CategoryRow category;
+
+  @override
+  State<_StyleDialog> createState() => _StyleDialogState();
+}
+
+class _StyleDialogState extends State<_StyleDialog> {
+  late var _icon = widget.category.icon;
+  late var _color = widget.category.color;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = Theme.of(context).colorScheme.primaryContainer;
+    return AlertDialog(
+      title: Text(context.t.iconAndColor),
+      content: SizedBox(
+        width: 300,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Wrap(
+                children: [
+                  for (final MapEntry(:key, :value) in categoryIcons.entries)
+                    IconButton(
+                      key: Key('icon-$key'),
+                      style: IconButton.styleFrom(
+                        backgroundColor: _icon == key ? selected : null,
+                      ),
+                      icon: Icon(value),
+                      onPressed: () => setState(() => _icon = key),
+                    ),
+                ],
+              ),
+              const Divider(),
+              Wrap(
+                children: [
+                  for (final (i, color) in categoryColors.indexed)
+                    IconButton(
+                      key: Key('color-$i'),
+                      color: color,
+                      icon: Icon(
+                        _color == i ? Icons.check_circle : Icons.circle,
+                      ),
+                      onPressed: () => setState(() => _color = i),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, (null, null)),
+          child: Text(context.t.useDefault),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (_icon, _color)),
+          child: Text(context.t.save),
+        ),
+      ],
+    );
+  }
 }

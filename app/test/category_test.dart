@@ -101,4 +101,28 @@ void main() {
     await repo.setCategoryArchived(id, false);
     expect((await repo.snapshot('2026-12')).categories, hasLength(1));
   });
+
+  test('kembalikan bawaan tanpa mengubah kategori buatan sendiri', () async {
+    await repo.addCategory('Makanan', LedgerType.expense);
+    await repo.addCategory('Hobi', LedgerType.expense);
+    final list = await repo.allCategories();
+    final food = list.firstWhere((c) => c.category.name == 'Makanan');
+    final hobby = list.firstWhere((c) => c.category.name == 'Hobi');
+    await repo.setCategoryStyle(food.category.id, icon: 'food', color: 2);
+    await repo.setCategoryStyle(hobby.category.id, icon: 'bike', color: 1);
+    await repo.setCategoryArchived(food.category.id, true);
+
+    await repo.restoreDefaultCategories(
+      income: ['Gaji'],
+      expense: ['Makanan', 'Transportasi'],
+    );
+
+    final after = {
+      for (final c in await repo.allCategories()) c.category.name: c.category,
+    };
+    expect(after.keys, hasLength(4));
+    expect(after['Makanan']!.isArchived, isFalse);
+    expect(after['Makanan']!.icon, isNull);
+    expect((after['Hobi']!.icon, after['Hobi']!.color), ('bike', 1));
+  });
 }

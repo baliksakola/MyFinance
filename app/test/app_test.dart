@@ -135,6 +135,18 @@ void main() {
           matchesGoldenFile('shots/$file-${mode.name}.png'),
         );
       }
+      await tapText(tester, 'Lainnya');
+      await tapText(tester, 'Insight keuangan');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('shots/insights-${mode.name}.png'),
+      );
+      await tapText(tester, 'Lainnya');
+      await tapText(tester, 'Kelola kategori');
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('shots/categories-${mode.name}.png'),
+      );
       await stop(tester, db);
     }, tags: 'shots');
   }

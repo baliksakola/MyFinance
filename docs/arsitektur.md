@@ -134,3 +134,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Tanggal 1 sampai hari ini dibandingkan dengan rentang yang sama bulan lalu (akhir bulan: bulan lalu penuh).
 - Kategori ditandai jika naik minimal 20% (disetujui pengguna). Penanda bisa dimatikan.
 - Data belum cukup jika periode pembanding tidak punya pengeluaran. Belum ada prediksi, simulasi, atau skor kesehatan.
+
+## Ikon, warna, dan kategori bawaan (skema 6)
+
+- Kolom `icon` (kunci) dan `color` (indeks palet) pada `categories`; null berarti bawaan.
+- "Kembalikan bawaan" mencocokkan nama: memulihkan yang diarsipkan, membuat yang hilang. Bawaan yang sudah diganti namanya dibiarkan.

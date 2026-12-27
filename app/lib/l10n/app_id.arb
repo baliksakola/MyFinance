@@ -479,5 +479,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "iconAndColor": "Ikon dan warna",
+  "useDefault": "Pakai bawaan",
+  "restoreDefaults": "Kembalikan kategori bawaan",
+  "restoreDefaultsConfirm": "Kategori bawaan akan dimunculkan lagi dengan ikon dan warna awal. Kategori buatan Anda dan riwayat transaksi tidak berubah. Lanjutkan?"
 }
