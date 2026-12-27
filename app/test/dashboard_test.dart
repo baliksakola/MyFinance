@@ -10,10 +10,7 @@ void main() {
     expect(items.first.widget, DashboardWidget.recent);
     expect(items[1], (widget: DashboardWidget.balance, visible: false));
     expect(items.length, DashboardWidget.values.length);
-    expect(
-      decodeDashboard(encodeDashboard(items)),
-      items,
-    );
+    expect(decodeDashboard(encodeDashboard(items)), items);
   });
 
   test('arus kas tidak menghitung saldo awal dan transfer', () async {

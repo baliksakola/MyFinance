@@ -112,3 +112,9 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 - Subkategori satu tingkat. Anggaran dan filter induk mencakup anaknya (keputusan pengguna); rincian laporan tetap per kategori.
 - Mengarsipkan induk ikut mengarsipkan anaknya.
 - Belum ada: ikon, warna, dan kembalikan ke bawaan.
+
+## Beranda
+
+- Widget bisa disembunyikan dan diurutkan; susunannya disimpan di perangkat (tidak ikut backup).
+- Arus kas tidak menghitung saldo awal dan transfer antar rekening sendiri.
+- Belum ada: insight keuangan, target tabungan, dan rekomendasi widget.

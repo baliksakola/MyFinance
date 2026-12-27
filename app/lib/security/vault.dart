@@ -64,6 +64,7 @@ class Vault {
     'backupFailed',
     'notify',
     'notified',
+    'dashboard',
   ];
 
   List<int> _random(int length) {

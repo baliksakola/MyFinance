@@ -100,18 +100,20 @@ void main() {
 
     await addExpense(tester);
     await tapText(tester, 'Beranda');
-    expect(find.text('Rp4.950.000'), findsOneWidget);
-    expect(find.text('Rp50.000'), findsOneWidget);
+    Finder within(String key, String amount) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(amount));
+    expect(within('totalBalance', 'Rp4.950.000'), findsOneWidget);
+    expect(within('expenseMonth', 'Rp50.000'), findsOneWidget);
 
     await tapText(tester, 'Aktivitas');
     await tapText(tester, 'Makanan');
     await tapText(tester, 'Balikkan transaksi');
     await tapText(tester, 'OK');
     await tapText(tester, 'Beranda');
-    // Total saldo dan transaksi saldo awal.
-    expect(find.text('Rp5.000.000'), findsNWidgets(2));
+    expect(within('totalBalance', 'Rp5.000.000'), findsOneWidget);
     // Pemasukan dan pengeluaran bulan ini kembali nol.
-    expect(find.text('Rp0'), findsNWidgets(2));
+    expect(within('incomeMonth', 'Rp0'), findsOneWidget);
+    expect(within('expenseMonth', 'Rp0'), findsOneWidget);
     await stop(tester, db);
   });
 

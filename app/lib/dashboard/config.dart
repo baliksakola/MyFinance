@@ -37,9 +37,9 @@ List<DashboardItem> decodeDashboard(String? text) {
   ];
 }
 
-String encodeDashboard(List<DashboardItem> items) => [
-  for (final i in items) '${i.visible ? '' : '-'}${i.widget.name}',
-].join(',');
+String encodeDashboard(List<DashboardItem> items) =>
+    [for (final i in items) '${i.visible ? '' : '-'}${i.widget.name}']
+        .join(',');
 
 class DashboardNotifier extends StateNotifier<List<DashboardItem>> {
   DashboardNotifier(this._store) : super(decodeDashboard(null)) {

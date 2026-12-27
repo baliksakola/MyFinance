@@ -66,7 +66,8 @@ class CashFlowCard extends StatelessWidget {
     final net = current.moneyIn - current.moneyOut;
     String money(int v) => rupiah(context, v, hidden: hidden);
     String month(MonthFlow f) =>
-        DateFormat.MMM(context.localeName).format(DateTime.parse('${f.month}-01'));
+        DateFormat.MMM(context.localeName)
+            .format(DateTime.parse('${f.month}-01'));
 
     Widget bar(int value, Color color) => Container(
       width: 10,

@@ -435,5 +435,11 @@
   "restoreItem": "Restore",
   "archived": "Archived",
   "archiveCategoryConfirm": "Archive this category? Its history stays, but it no longer appears when adding transactions.",
-  "addSubcategory": "Add subcategory"
+  "addSubcategory": "Add subcategory",
+  "customizeHome": "Customize home",
+  "customizeHint": "Turn widgets on or off, then hold and drag to reorder.",
+  "incomeExpense": "Income and expense",
+  "myAccounts": "My accounts",
+  "netFlowMonth": "Net flow this month",
+  "noData": "No data yet. Tap to add."
 }

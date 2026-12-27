@@ -157,9 +157,7 @@ class HomeScreen extends ConsumerWidget {
             DashboardCard(
               title: t.netWorthTitle,
               route: '/reports',
-              children: [
-                Text(money(data.netWorth), style: text.titleLarge),
-              ],
+              children: [Text(money(data.netWorth), style: text.titleLarge)],
             ),
           ];
         case DashboardWidget.recent:
