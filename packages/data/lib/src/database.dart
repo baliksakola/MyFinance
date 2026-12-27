@@ -206,6 +206,25 @@ class RecurringOccurrences extends Table {
   Set<Column> get primaryKey => {ruleId, dueDate};
 }
 
+/// Template transaksi favorit; hanya mengisi formulir.
+@DataClassName('TemplateRow')
+class TransactionTemplates extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => textEnum<TxKind>()();
+  IntColumn get amount => integer().nullable()();
+  TextColumn get accountId =>
+      text().nullable().references(LedgerAccounts, #id)();
+
+  /// Kategori, atau rekening tujuan untuk transfer.
+  TextColumn get otherId =>
+      text().nullable().references(LedgerAccounts, #id)();
+  TextColumn get description => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     LedgerAccounts,
@@ -221,13 +240,14 @@ class RecurringOccurrences extends Table {
     DebtEntries,
     RecurringRules,
     RecurringOccurrences,
+    TransactionTemplates,
   ],
 )
 class FinTrackDatabase extends _$FinTrackDatabase {
   FinTrackDatabase(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,6 +294,9 @@ class FinTrackDatabase extends _$FinTrackDatabase {
       if (from < 6) {
         await m.addColumn(categories, categories.icon);
         await m.addColumn(categories, categories.color);
+      }
+      if (from < 7) {
+        await m.createTable(transactionTemplates);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

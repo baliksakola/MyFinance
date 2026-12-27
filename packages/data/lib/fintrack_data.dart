@@ -12,3 +12,4 @@ export 'src/categories.dart';
 export 'src/debts.dart';
 export 'src/recurring.dart';
 export 'src/reports.dart';
+export 'src/templates.dart';

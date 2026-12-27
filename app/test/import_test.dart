@@ -126,6 +126,7 @@ void main() {
     );
     final old = await db.exportData();
     // Tiru skema versi 1.
+    await db.customStatement('DROP TABLE transaction_templates');
     await db.customStatement('DROP TABLE recurring_occurrences');
     await db.customStatement('DROP TABLE recurring_rules');
     await db.customStatement('DROP TABLE import_items');
@@ -146,6 +147,7 @@ void main() {
 
     // Backup buatan versi 1 tetap bisa dipulihkan.
     (old['tables'] as Map)
+      ..remove('transaction_templates')
       ..remove('budgets')
       ..remove('debts')
       ..remove('recurring_rules')

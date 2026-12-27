@@ -122,6 +122,7 @@ class TransactionTile extends ConsumerWidget {
     final repo = ref.read(repositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.t.failed;
+    final copied = context.t.duplicated;
     final action = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
@@ -145,6 +146,16 @@ class TransactionTile extends ConsumerWidget {
                 onTap: () => Navigator.pop(sheet, 'discard'),
               ),
             ],
+            if (const {
+              TxKind.income,
+              TxKind.expense,
+              TxKind.transfer,
+            }.contains(tx.kind))
+              ListTile(
+                leading: const Icon(Icons.copy_outlined),
+                title: Text(context.t.duplicate),
+                onTap: () => Navigator.pop(sheet, 'duplicate'),
+              ),
             if (tx.status == TxStatus.posted)
               ListTile(
                 leading: const Icon(Icons.undo),
@@ -167,6 +178,14 @@ class TransactionTile extends ConsumerWidget {
     try {
       await switch (action) {
         'post' => repo.post(tx.id),
+        'duplicate' => repo
+            .duplicateAsDraft(
+              tx.id,
+              date: isoDate(ref.read(clockProvider)()),
+            )
+            .then(
+              (_) => messenger.showSnackBar(SnackBar(content: Text(copied))),
+            ),
         'discard' => repo.cancelDraft(tx.id),
         _ => repo.reverse(tx.id),
       };

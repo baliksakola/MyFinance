@@ -32,6 +32,7 @@ extension BackupData on FinTrackDatabase {
         if (schema < 4) 'debt_entries': <Object?>[],
         if (schema < 5) 'recurring_rules': <Object?>[],
         if (schema < 5) 'recurring_occurrences': <Object?>[],
+        if (schema < 7) 'transaction_templates': <Object?>[],
         ...found,
       };
     }

@@ -1,3 +1,4 @@
+import 'package:fintrack_data/fintrack_data.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,10 @@ import '../providers.dart';
 import '../widgets.dart';
 
 /// Quick Mode: nominal, jenis, kategori, rekening, lalu draft atau posting.
+final _templatesProvider = StreamProvider.autoDispose<List<TemplateRow>>(
+  (ref) => ref.watch(repositoryProvider).watchTemplates(),
+);
+
 class AddScreen extends ConsumerStatefulWidget {
   const AddScreen({super.key});
 
@@ -25,6 +30,64 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   String? _other;
   DateTime? _date;
   var _saving = false;
+
+  /// Dinaikkan agar pilihan dibangun ulang setelah template diterapkan.
+  var _version = 0;
+
+  void _apply(TemplateRow t) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _kind = t.kind;
+      _account = t.accountId;
+      _other = t.otherId;
+      _amount.text = t.amount?.toString() ?? '';
+      _description.text = t.description;
+      _date = null;
+      _version++;
+    });
+  }
+
+  Future<void> _saveTemplate() async {
+    var name = _description.text.trim();
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(context.t.saveTemplate),
+        content: TextFormField(
+          key: const Key('template-name'),
+          initialValue: name,
+          autofocus: true,
+          maxLength: 30,
+          decoration: InputDecoration(labelText: context.t.templateName),
+          onChanged: (v) => name = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(context.t.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, name.trim()),
+            child: Text(context.t.save),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    await ref
+        .read(repositoryProvider)
+        .saveTemplate(
+          name: picked,
+          kind: _kind,
+          amount: switch (parseAmount(_amount.text)) {
+            final value? when value > 0 => value,
+            _ => null,
+          },
+          accountId: _account,
+          otherId: _other,
+          description: _description.text,
+        );
+  }
 
   @override
   void dispose() {
@@ -98,6 +161,9 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           _account = preferred;
         }
 
+        final templates =
+            ref.watch(_templatesProvider).valueOrNull ?? const [];
+
         Widget picker(
           String label,
           Map<String, String> options,
@@ -122,6 +188,27 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (templates.isNotEmpty) ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final template in templates)
+                      InputChip(
+                        avatar: const Icon(Icons.star_outline),
+                        label: Text(template.name),
+                        onPressed: () => _apply(template),
+                        onDeleted: () async {
+                          if (await confirm(context, t.deleteTemplate)) {
+                            await ref
+                                .read(repositoryProvider)
+                                .deleteTemplate(template.id);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               SegmentedButton<TxKind>(
                 showSelectedIcon: false,
                 segments: [
@@ -154,7 +241,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               const SizedBox(height: 12),
               // Dibangun ulang saat rekening default selesai dimuat.
               KeyedSubtree(
-                key: ValueKey(preferred),
+                key: ValueKey((preferred, _version)),
                 child: picker(
                   _kind == TxKind.transfer ? t.fromAccount : t.account,
                   accounts,
@@ -164,17 +251,20 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              picker(
-                _kind == TxKind.transfer ? t.toAccount : t.category,
-                others,
-                _other,
-                (v) => setState(() => _other = v),
-                key: Key('other-${_kind.name}'),
-                validator: (v) => v == null
-                    ? t.required
-                    : v == _account
-                    ? t.sameAccount
-                    : null,
+              KeyedSubtree(
+                key: ValueKey(_version),
+                child: picker(
+                  _kind == TxKind.transfer ? t.toAccount : t.category,
+                  others,
+                  _other,
+                  (v) => setState(() => _other = v),
+                  key: Key('other-${_kind.name}'),
+                  validator: (v) => v == null
+                      ? t.required
+                      : v == _account
+                      ? t.sameAccount
+                      : null,
+                ),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -206,6 +296,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               TextButton(
                 onPressed: () => _save(post: false),
                 child: Text(t.saveDraft),
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.star_outline),
+                label: Text(t.saveTemplate),
+                onPressed: _saveTemplate,
               ),
             ],
           ),
