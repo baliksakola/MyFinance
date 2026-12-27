@@ -103,7 +103,6 @@ void main() {
   });
 
   test('kembalikan bawaan tanpa mengubah kategori buatan sendiri', () async {
-    await repo.addCategory('Makanan', LedgerType.expense);
     await repo.addCategory('Hobi', LedgerType.expense);
     final list = await repo.allCategories();
     final food = list.firstWhere((c) => c.category.name == 'Makanan');

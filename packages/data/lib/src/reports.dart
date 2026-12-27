@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 import 'package:fintrack_ledger/fintrack_ledger.dart';
 
 import 'categories.dart';
-import 'database.dart';
 import 'repository.dart';
 
 class AccountFlow {

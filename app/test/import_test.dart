@@ -134,6 +134,8 @@ void main() {
     await db.customStatement('DROP TABLE debt_entries');
     await db.customStatement('DROP TABLE debts');
     await db.customStatement('ALTER TABLE transactions DROP COLUMN time');
+    await db.customStatement('ALTER TABLE categories DROP COLUMN icon');
+    await db.customStatement('ALTER TABLE categories DROP COLUMN color');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
