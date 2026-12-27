@@ -483,5 +483,8 @@
   "iconAndColor": "Icon and color",
   "useDefault": "Use default",
   "restoreDefaults": "Restore default categories",
-  "restoreDefaultsConfirm": "Default categories will reappear with their original icon and color. Your own categories and transaction history stay as they are. Continue?"
+  "restoreDefaultsConfirm": "Default categories will reappear with their original icon and color. Your own categories and transaction history stay as they are. Continue?",
+  "saveFilter": "Save filter",
+  "filterName": "Filter name",
+  "clearHistory": "Clear history"
 }

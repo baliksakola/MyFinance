@@ -139,3 +139,8 @@ Setiap aturan perhitungan punya unit test. Test data memakai SQLite di memori.
 
 - Kolom `icon` (kunci) dan `color` (indeks palet) pada `categories`; null berarti bawaan.
 - "Kembalikan bawaan" mencocokkan nama: memulihkan yang diarsipkan, membuat yang hilang. Bawaan yang sudah diganti namanya dibiarkan.
+
+## Filter tersimpan dan riwayat pencarian
+
+- Disimpan di penyimpanan aman perangkat, tidak ikut backup atau arsip.
+- Riwayat menyimpan 5 kata kunci terakhir, dicatat saat tombol cari di keyboard ditekan.

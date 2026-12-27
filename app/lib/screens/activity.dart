@@ -5,6 +5,7 @@ import '../format.dart';
 import '../providers.dart';
 import '../search/filter.dart';
 import '../search/filter_form.dart';
+import '../search/saved.dart';
 import '../widgets.dart';
 
 class ActivityScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,41 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     super.dispose();
   }
 
+  void _apply(TxFilter filter) {
+    _query.text = filter.query;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _filter = filter);
+  }
+
+  Future<void> _save() async {
+    var name = '';
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(context.t.saveFilter),
+        content: TextField(
+          key: const Key('filter-name'),
+          autofocus: true,
+          maxLength: 30,
+          decoration: InputDecoration(labelText: context.t.filterName),
+          onChanged: (v) => name = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(context.t.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, name.trim()),
+            child: Text(context.t.save),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    await ref.read(searchMemoryProvider.notifier).save(picked, _filter);
+  }
+
   @override
   Widget build(BuildContext context) => SnapshotView(
     builder: (context, data) {
@@ -38,6 +74,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         ref.watch(clockProvider)(),
         families: data.families,
       );
+      final memory = ref.watch(searchMemoryProvider);
+      final notifier = ref.read(searchMemoryProvider.notifier);
+      final active = _filter.count > 0 || _filter.query.trim().isNotEmpty;
       return ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: found.length + 1,
@@ -63,8 +102,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           hintText: t.searchHint,
                           prefixIcon: const Icon(Icons.search),
                         ),
+                        textInputAction: TextInputAction.search,
                         onChanged: (v) =>
                             setState(() => _filter = _filter.withQuery(v)),
+                        onSubmitted: notifier.remember,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -95,6 +136,46 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
+                if (memory.filters.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (:name, :filter) in memory.filters)
+                        InputChip(
+                          avatar: const Icon(Icons.bookmark_outline),
+                          label: Text(name),
+                          onPressed: () => _apply(filter),
+                          onDeleted: () => notifier.remove(name),
+                        ),
+                    ],
+                  ),
+                ],
+                if (!active && memory.history.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      for (final q in memory.history)
+                        ActionChip(
+                          avatar: const Icon(Icons.history),
+                          label: Text(q),
+                          onPressed: () => _apply(_filter.withQuery(q)),
+                        ),
+                      TextButton(
+                        onPressed: notifier.clearHistory,
+                        child: Text(t.clearHistory),
+                      ),
+                    ],
+                  ),
+                ],
+                if (active)
+                  TextButton.icon(
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: Text(t.saveFilter),
+                    onPressed: _save,
+                  ),
               ],
             ),
           );

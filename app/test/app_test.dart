@@ -147,6 +147,24 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('shots/categories-${mode.name}.png'),
       );
+      await tester.tap(find.byTooltip('Ikon dan warna').first);
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('shots/icons-${mode.name}.png'),
+      );
+      await tapText(tester, 'Pakai bawaan');
+      await tapText(tester, 'Aktivitas');
+      await tester.enterText(find.byKey(const Key('search')), 'makanan');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Simpan filter');
+      await tester.enterText(find.byKey(const Key('filter-name')), 'Jajan');
+      await tapText(tester, 'Simpan');
+      expect(find.widgetWithText(InputChip, 'Jajan'), findsOneWidget);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('shots/activity-${mode.name}.png'),
+      );
       await stop(tester, db);
     }, tags: 'shots');
   }
